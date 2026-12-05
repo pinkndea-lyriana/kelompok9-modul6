@@ -1,0 +1,157 @@
+import React, { useState } from 'react'
+import { SearchIcon } from '../../components/Icons'
+import EventCard from '../../components/EventCard'
+
+export default function BerandaPage({
+  events,
+  savedIds,
+  onToggleSave,
+  onViewDetail,
+  onSearchToCatalog,
+  onNavigate,
+  completedPoints,
+  targetPoints,
+}) {
+  const [keyword, setKeyword] = useState('')
+  const [month, setMonth] = useState('November 2026')
+
+  const featuredIds = ['evt-ai-2026', 'evt-figma-2026', 'evt-lkti-2026']
+  const featuredEvents = featuredIds
+    .map((id) => events.find((e) => e.id === id))
+    .filter(Boolean)
+
+  const figmaEvent = events.find((e) => e.id === 'evt-figma-2026')
+  const figmaRemaining = figmaEvent ? Math.max(0, figmaEvent.quotaTotal - figmaEvent.quotaFilled) : 20
+
+  const handleSearch = (e) => {
+    e.preventDefault()
+    onSearchToCatalog(keyword, month)
+  }
+
+  return (
+    <div>
+      <section className="hero-section">
+        <div className="container hero-grid">
+          <div>
+            <span className="hero-eyebrow">PORTAL RESMI SKPI UNTAG SURABAYA</span>
+            <h1 className="hero-title">
+              Temukan Seminar, Workshop &amp; Lomba Ber-SKPI Tanpa Takut Ketinggalan
+            </h1>
+            <p className="hero-desc">
+              Semua jadwal kegiatan HIMA, BEM, UKM, dan Fakultas di UNTAG Surabaya kini terpusat di
+              satu tempat dengan kepastian poin SKPI dan E-Tiket instan.
+            </p>
+
+            <form className="hero-search-bar" onSubmit={handleSearch}>
+              <div className="hero-search-field">
+                <SearchIcon size={17} />
+                <input
+                  type="text"
+                  placeholder="Cari seminar, workshop, lomba..."
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                />
+              </div>
+              <select
+                className="hero-month-select"
+                value={month}
+                onChange={(e) => setMonth(e.target.value)}
+                aria-label="Pilih bulan kegiatan"
+              >
+                <option value="November 2026">November 2026</option>
+                <option value="Desember 2026">Desember 2026</option>
+                <option value="Semua Bulan">Semua Bulan</option>
+              </select>
+              <button type="submit" className="btn btn-primary">
+                Cari Kegiatan
+              </button>
+            </form>
+
+            <div className="hero-actions">
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => onNavigate('katalog')}>
+                Jelajahi Katalog Acara
+              </button>
+              <button type="button" className="btn btn-outline btn-lg" onClick={() => onNavigate('riwayat')}>
+                Lihat Riwayat Tiket &amp; SKPI
+              </button>
+            </div>
+          </div>
+
+          <div className="hero-mockup-wrap">
+            <div className="hero-mockup-window">
+              <div className="hero-mockup-bar">
+                <span className="hero-mockup-dot" />
+                <span className="hero-mockup-dot" />
+                <span className="hero-mockup-pill" />
+              </div>
+              <div className="hero-mockup-body">
+                <div className="mockup-item">
+                  <div>
+                    <span className="badge badge-green" style={{ marginBottom: 8 }}>
+                      15 Poin SKPI
+                    </span>
+                    <div style={{ fontSize: 14, fontWeight: 700 }}>
+                      Seminar Nasional AI &amp; Software Engineering
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => onNavigate('riwayat')}
+                  >
+                    E-Tiket ✓
+                  </button>
+                </div>
+
+                <div className="mockup-item" style={{ justifyContent: 'flex-start' }}>
+                  <span className="badge badge-amber">Sisa {figmaRemaining} Kursi</span>
+                  <span style={{ fontSize: 13.5, fontWeight: 600 }}>
+                    Workshop UI/UX Design Figma Dasar
+                  </span>
+                </div>
+
+                <div className="mockup-skpi-box">
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-primary)', whiteSpace: 'normal' }}>
+                    Rekap SKPI Otomatis: {completedPoints} / {targetPoints} Poin
+                  </span>
+                  <div className="progress-track" style={{ flex: 1, minWidth: 80 }}>
+                    <div
+                      className="progress-fill"
+                      style={{ width: `${Math.min(100, Math.round((completedPoints / targetPoints) * 100))}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="container section-py">
+        <div className="page-header-row" style={{ alignItems: 'flex-end' }}>
+          <div>
+            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>Kegiatan Terdekat Minggu Ini</h2>
+            <p className="page-subtitle">
+              Seluruh kegiatan di bawah ini telah terverifikasi resmi oleh lembaga kampus UNTAG Surabaya.
+            </p>
+          </div>
+          <button type="button" className="btn btn-ghost" onClick={() => onNavigate('katalog')}>
+            Lihat Semua Acara →
+          </button>
+        </div>
+
+        <div className="cards-grid-3">
+          {featuredEvents.map((ev) => (
+            <EventCard
+              key={ev.id}
+              event={ev}
+              isSaved={savedIds.includes(ev.id)}
+              onToggleSave={onToggleSave}
+              onViewDetail={onViewDetail}
+            />
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
