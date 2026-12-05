@@ -1,0 +1,170 @@
+import React, { useState } from 'react'
+
+export default function ProfilPage({
+  student,
+  completedTickets,
+  upcomingTickets,
+  savedCount,
+  onUpdateStudent,
+  onNavigate,
+  onOpenSimpoint,
+  onLogout,
+}) {
+  const [phone, setPhone] = useState(student.phone || '0812-3456-7890')
+  const [notifReminder, setNotifReminder] = useState(true)
+  const [notifSkpi, setNotifSkpi] = useState(true)
+  const [savedFlag, setSavedFlag] = useState(false)
+
+  const totalPoints = completedTickets.reduce((s, t) => s + t.skpiPoints, 0)
+  const pct = Math.min(100, Math.round((totalPoints / student.skpiTarget) * 100))
+
+  const penalaranPts = completedTickets
+    .filter((t) => t.skpiField === 'Penalaran')
+    .reduce((s, t) => s + t.skpiPoints, 0)
+  const minatPts = completedTickets
+    .filter((t) => t.skpiField === 'Minat & Bakat')
+    .reduce((s, t) => s + t.skpiPoints, 0)
+
+  const handleSave = (e) => {
+    e.preventDefault()
+    onUpdateStudent({ phone })
+    setSavedFlag(true)
+    window.setTimeout(() => setSavedFlag(false), 2500)
+  }
+
+  return (
+    <div className="container section-py">
+      <div style={{ marginBottom: 24 }}>
+        <h1 className="page-title">Profil Mahasiswa &amp; Pengaturan</h1>
+        <p className="page-subtitle">
+          Kelola data kontak, preferensi pengingat jadwal, dan pantau rincian perolehan poin SKPI Anda.
+        </p>
+      </div>
+
+      <div className="profile-grid">
+        <aside className="card" style={{ padding: 24, textAlign: 'center' }}>
+          <div className="profile-avatar-lg">{student.initials}</div>
+          <h2 style={{ margin: '0 0 4px', fontSize: 19, fontWeight: 800 }}>{student.name}</h2>
+          <p style={{ margin: '0 0 12px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            NBI {student.nbi} • {student.semester}
+          </p>
+          <span className="badge badge-green" style={{ marginBottom: 18 }}>
+            Mahasiswa Aktif
+          </span>
+
+          <div style={{ textAlign: 'left', borderTop: '1px solid var(--color-border)', paddingTop: 16, marginBottom: 18 }}>
+            <div className="info-kv-row">
+              <span style={{ color: 'var(--color-text-muted)' }}>Program Studi</span>
+              <strong style={{ textAlign: 'right' }}>{student.prodi}</strong>
+            </div>
+            <div className="info-kv-row">
+              <span style={{ color: 'var(--color-text-muted)' }}>Tiket Aktif</span>
+              <strong>{upcomingTickets.length} Acara</strong>
+            </div>
+            <div className="info-kv-row">
+              <span style={{ color: 'var(--color-text-muted)' }}>Disimpan</span>
+              <strong>{savedCount} Acara</strong>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <button type="button" className="btn btn-outline btn-block" onClick={() => onNavigate('riwayat')}>
+              Lihat Riwayat Tiket
+            </button>
+            <button type="button" className="btn btn-secondary btn-block" onClick={onLogout}>
+              Keluar Akun
+            </button>
+          </div>
+        </aside>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div className="card" style={{ padding: 24 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Rincian Progres SKPI</h2>
+                <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+                  Akumulasi poin kegiatan terverifikasi menuju syarat kelulusan.
+                </p>
+              </div>
+              <button type="button" className="btn btn-primary btn-sm" onClick={onOpenSimpoint}>
+                Lapor ke SIMPOINT ↗
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
+              <span style={{ fontSize: 28, fontWeight: 800 }}>{totalPoints} Poin</span>
+              <span style={{ fontSize: 14, color: 'var(--color-text-secondary)' }}>
+                / {student.skpiTarget} Poin ({pct}%)
+              </span>
+            </div>
+            <div className="progress-track" style={{ background: '#f3f4f6', marginBottom: 18 }}>
+              <div className="progress-fill" style={{ width: `${pct}%` }} />
+            </div>
+
+            <div className="form-grid-2">
+              <div style={{ background: '#fafafa', border: '1px solid var(--color-border)', borderRadius: 12, padding: 14 }}>
+                <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>Bidang Penalaran &amp; Keilmuan</div>
+                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{penalaranPts} Poin</div>
+              </div>
+              <div style={{ background: '#fafafa', border: '1px solid var(--color-border)', borderRadius: 12, padding: 14 }}>
+                <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>Bidang Minat &amp; Bakat</div>
+                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{minatPts} Poin</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="card" style={{ padding: 24 }}>
+            <h2 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 800 }}>Informasi Kontak &amp; Notifikasi</h2>
+            <p style={{ margin: '0 0 18px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+              Nama dan NBI disinkronkan dari sistem akademik kampus dan digunakan otomatis pada E-Sertifikat.
+            </p>
+
+            <form onSubmit={handleSave}>
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label">Email Kampus</label>
+                  <input type="email" className="text-input" value={student.email} disabled />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Nomor WhatsApp Aktif</label>
+                  <input
+                    type="text"
+                    className="text-input"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginTop: 6, marginBottom: 18 }}>
+                <label className="filter-option">
+                  <input
+                    type="checkbox"
+                    checked={notifReminder}
+                    onChange={(e) => setNotifReminder(e.target.checked)}
+                  />
+                  <span>Kirim pengingat jadwal H-1 untuk acara yang sudah didaftarkan</span>
+                </label>
+                <label className="filter-option">
+                  <input
+                    type="checkbox"
+                    checked={notifSkpi}
+                    onChange={(e) => setNotifSkpi(e.target.checked)}
+                  />
+                  <span>Tampilkan notifikasi saat E-Sertifikat baru tersedia dari panitia</span>
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                <button type="submit" className="btn btn-primary">
+                  Simpan Perubahan
+                </button>
+                {savedFlag && <span className="inline-note">Perubahan profil tersimpan.</span>}
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
