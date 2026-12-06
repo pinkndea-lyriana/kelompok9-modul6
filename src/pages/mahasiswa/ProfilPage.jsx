@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { SIM_UNTAG_URL } from '../../data/mockData'
 
 export default function ProfilPage({
   student,
@@ -7,7 +8,6 @@ export default function ProfilPage({
   savedCount,
   onUpdateStudent,
   onNavigate,
-  onOpenSimpoint,
   onLogout,
 }) {
   const [phone, setPhone] = useState(student.phone || '0812-3456-7890')
@@ -86,9 +86,14 @@ export default function ProfilPage({
                   Akumulasi poin kegiatan terverifikasi menuju syarat kelulusan.
                 </p>
               </div>
-              <button type="button" className="btn btn-primary btn-sm" onClick={onOpenSimpoint}>
+              <a
+                href={SIM_UNTAG_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary btn-sm"
+              >
                 Lapor ke SIMPOINT ↗
-              </button>
+              </a>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>

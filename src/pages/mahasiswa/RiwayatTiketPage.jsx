@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { CloseIcon } from '../../components/Icons'
+import { SIM_UNTAG_URL } from '../../data/mockData'
 
 export default function RiwayatTiketPage({
   upcomingTickets,
@@ -7,7 +8,6 @@ export default function RiwayatTiketPage({
   savedEvents,
   student,
   onOpenQR,
-  onOpenSimpoint,
   onViewDetail,
   onToggleSave,
 }) {
@@ -60,9 +60,14 @@ export default function RiwayatTiketPage({
         </div>
 
         <div>
-          <button type="button" className="btn btn-primary btn-lg" onClick={onOpenSimpoint}>
+          <a
+            href={SIM_UNTAG_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary btn-lg"
+          >
             Lapor ke Portal SIMPOINT ↗
-          </button>
+          </a>
           <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)', marginTop: 8 }}>
             Unggah E-Sertifikat resmi untuk validasi poin
           </div>

@@ -13,7 +13,6 @@ import {
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import QRModal from './components/QRModal'
-import SimpointModal from './components/SimpointModal'
 import TicketPrintModal from './components/TicketPrintModal'
 import LoginPage from './pages/mahasiswa/LoginPage'
 import BerandaPage from './pages/mahasiswa/BerandaPage'
@@ -51,7 +50,6 @@ export default function App() {
   const [selectedEventId, setSelectedEventId] = useState('evt-ai-2026')
   const [qrTicket, setQrTicket] = useState(null)
   const [printTicket, setPrintTicket] = useState(null)
-  const [simpointOpen, setSimpointOpen] = useState(false)
   const [globalSearch, setGlobalSearch] = useState('')
   const [catalogMonth, setCatalogMonth] = useState('November 2026')
 
@@ -127,13 +125,6 @@ export default function App() {
     return newTicket
   }
 
-  const reportToSimpoint = (ticketCode) => {
-    setCompletedTickets((prev) =>
-      prev.map((t) =>
-        t.ticketCode === ticketCode ? { ...t, simpointStatus: 'Menunggu Validasi' } : t
-      )
-    )
-  }
 
   // Admin actions
   const approveEvent = (eventId) => {
@@ -504,7 +495,6 @@ export default function App() {
             savedEvents={events.filter((e) => savedIds.includes(e.id))}
             student={student}
             onOpenQR={(t) => setQrTicket(t)}
-            onOpenSimpoint={() => setSimpointOpen(true)}
             onViewDetail={viewDetail}
             onToggleSave={toggleSave}
           />
@@ -518,7 +508,6 @@ export default function App() {
             savedCount={savedIds.length}
             onUpdateStudent={(patch) => setStudent((prev) => ({ ...prev, ...patch }))}
             onNavigate={navigate}
-            onOpenSimpoint={() => setSimpointOpen(true)}
             onLogout={() => navigate('login')}
           />
         )}
@@ -609,7 +598,7 @@ export default function App() {
       </main>
 
       {!isAuthPage && !isRegistrationStep && portal === 'student' && (
-        <Footer onNavigate={navigate} onOpenSimpoint={() => setSimpointOpen(true)} />
+        <Footer onNavigate={navigate} />
       )}
 
       <QRModal
@@ -628,13 +617,6 @@ export default function App() {
         onClose={() => setPrintTicket(null)}
       />
 
-      <SimpointModal
-        open={simpointOpen}
-        student={student}
-        completedTickets={completedTickets}
-        onReportTicket={reportToSimpoint}
-        onClose={() => setSimpointOpen(false)}
-      />
     </div>
   )
 }

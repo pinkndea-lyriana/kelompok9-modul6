@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import EventCard from '../../components/EventCard'
-import { SearchIcon, FilterIcon, CloseIcon } from '../../components/Icons'
+import { SearchIcon, SlidersIcon, CloseIcon } from '../../components/Icons'
 
 export default function KatalogPage({
   events,
@@ -27,6 +27,14 @@ export default function KatalogPage({
     () => events.filter((ev) => ev.status === 'Dipublikasikan'),
     [events]
   )
+
+  const hasCustomFilter =
+    skpiFilter !== 'skpi' ||
+    !selectedCats.Seminar ||
+    !selectedCats.Workshop ||
+    !selectedCats.Lomba ||
+    monthFilter !== 'November 2026' ||
+    !onlyAvailable
 
   const toggleCat = (key) => {
     setSelectedCats((prev) => ({ ...prev, [key]: !prev[key] }))
@@ -66,7 +74,7 @@ export default function KatalogPage({
 
   const renderFilterFields = (isDrawer = false) => (
     <>
-      <div className="filter-group" style={isDrawer ? { marginTop: 8 } : undefined}>
+      <div className="filter-group" style={isDrawer ? { marginTop: 4 } : undefined}>
         <p className="filter-group-title">Status SKPI</p>
         <label className="filter-option">
           <input
@@ -127,53 +135,52 @@ export default function KatalogPage({
           <span>Tampilkan yang masih ada kuota</span>
         </label>
       </div>
-
-      <div style={{ marginTop: 22, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <button
-          type="button"
-          className="btn btn-primary btn-block"
-          onClick={() => {
-            setActiveTab('Semua Acara')
-            setMobileFilterOpen(false)
-          }}
-        >
-          Terapkan Filter
-        </button>
-        <button type="button" className="btn btn-ghost btn-block" onClick={resetFilters}>
-          Atur Ulang Filter
-        </button>
-      </div>
     </>
   )
 
   return (
     <div className="container section-py">
-      <div className="page-header-row" style={{ marginBottom: 18 }}>
-        <div>
+      <div className="catalog-header-row">
+        <div style={{ minWidth: 0 }}>
           <h1 className="page-title">Katalog Kegiatan Kampus</h1>
           <p className="page-subtitle">
             Saring kegiatan berdasarkan status SKPI, kategori, dan bulan pelaksanaan agar sesuai jadwal kuliah.
           </p>
         </div>
+
+        <button
+          type="button"
+          className={`mobile-filter-icon-btn ${hasCustomFilter ? 'has-active' : ''}`}
+          aria-label="Buka sidebar filter"
+          title="Filter Penyaringan"
+          onClick={() => setMobileFilterOpen(true)}
+        >
+          <SlidersIcon size={18} />
+          {hasCustomFilter && <span className="filter-active-dot" />}
+        </button>
       </div>
 
       <div className="catalog-layout">
         <aside className="card filter-sidebar desktop-filter-sidebar" aria-label="Filter Penyaringan">
           <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Filter Penyaringan</h2>
           {renderFilterFields(false)}
+          <div style={{ marginTop: 22, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <button
+              type="button"
+              className="btn btn-primary btn-block"
+              onClick={() => setActiveTab('Semua Acara')}
+            >
+              Terapkan Filter
+            </button>
+            <button type="button" className="btn btn-ghost btn-block" onClick={resetFilters}>
+              Atur Ulang Filter
+            </button>
+          </div>
         </aside>
 
-        <div>
+        <div className="catalog-main">
           <div className="catalog-toolbar">
             <div className="catalog-pills-scroll">
-              <button
-                type="button"
-                className="pill-chip mobile-filter-trigger"
-                onClick={() => setMobileFilterOpen(true)}
-              >
-                <FilterIcon size={14} />
-                <span>Filter</span>
-              </button>
               {['Semua Acara', 'Seminar', 'Workshop', 'Lomba'].map((tab) => (
                 <button
                   key={tab}
@@ -186,20 +193,19 @@ export default function KatalogPage({
               ))}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', width: '100%' }}>
-              <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+            <div className="catalog-meta-row">
+              <span className="catalog-count-text">
                 Menampilkan <strong>{filteredEvents.length}</strong> kegiatan
               </span>
               <select
-                className="select-input"
-                style={{ width: 'auto', padding: '6px 10px', fontSize: 12.5 }}
+                className="select-input catalog-sort-select"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 aria-label="Urutkan kegiatan"
               >
-                <option value="deadline">Urutkan: Deadline Terdekat</option>
-                <option value="skpi">Urutkan: Poin SKPI Tertinggi</option>
-                <option value="kuota">Urutkan: Sisa Kuota Terbanyak</option>
+                <option value="deadline">Deadline Terdekat</option>
+                <option value="skpi">Poin SKPI Tertinggi</option>
+                <option value="kuota">Sisa Kuota Terbanyak</option>
               </select>
             </div>
           </div>
@@ -265,14 +271,44 @@ export default function KatalogPage({
       </div>
 
       {mobileFilterOpen && (
-        <div className="modal-overlay" onClick={() => setMobileFilterOpen(false)} role="dialog" aria-modal="true">
-          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setMobileFilterOpen(false)} aria-label="Tutup filter">
-              <CloseIcon size={18} />
-            </button>
-            <h2 style={{ margin: '0 0 12px', fontSize: 18, fontWeight: 800 }}>Filter Penyaringan</h2>
-            {renderFilterFields(true)}
-          </div>
+        <div
+          className="filter-drawer-backdrop"
+          onClick={() => setMobileFilterOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sidebar Filter Penyaringan"
+        >
+          <aside className="filter-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="drawer-header">
+              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Filter Penyaringan</h2>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setMobileFilterOpen(false)}
+                aria-label="Tutup sidebar filter"
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+
+            <div className="filter-drawer-body">{renderFilterFields(true)}</div>
+
+            <div className="filter-drawer-footer">
+              <button type="button" className="btn btn-secondary" onClick={resetFilters}>
+                Atur Ulang
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setActiveTab('Semua Acara')
+                  setMobileFilterOpen(false)
+                }}
+              >
+                Terapkan Filter
+              </button>
+            </div>
+          </aside>
         </div>
       )}
     </div>

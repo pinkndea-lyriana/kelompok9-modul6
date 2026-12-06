@@ -1,6 +1,7 @@
 import React from 'react'
+import { SIM_UNTAG_URL } from '../data/mockData'
 
-export default function Footer({ onNavigate, onOpenSimpoint }) {
+export default function Footer({ onNavigate }) {
   return (
     <footer className="footer">
       <div className="container footer-inner">
@@ -15,9 +16,9 @@ export default function Footer({ onNavigate, onOpenSimpoint }) {
           <button type="button" onClick={() => onNavigate('riwayat')}>
             Riwayat Tiket
           </button>
-          <button type="button" onClick={onOpenSimpoint}>
+          <a href={SIM_UNTAG_URL} target="_blank" rel="noopener noreferrer">
             Portal SIMPOINT ↗
-          </button>
+          </a>
         </div>
       </div>
     </footer>
