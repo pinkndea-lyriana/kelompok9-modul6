@@ -1,4 +1,4 @@
-export const SIM_UNTAG_URL = 'https://sim.untag-sby.ac.id'
+export const SIM_UNTAG_URL = 'https://point.untag-sby.ac.id/'
 
 export const CURRENT_STUDENT = {
   name: 'Evania Junia Amanda',
