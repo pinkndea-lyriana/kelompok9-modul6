@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { UserIcon, LockIcon, EyeIcon } from '../../components/Icons'
 
-export default function PengelolaLoginPage({ onLoginAdmin, onLoginOrganizer, onBackStudent }) {
+export default function PengelolaLoginPage({ onLoginAdmin, onLoginOrganizer }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPass, setShowPass] = useState(false)
@@ -96,11 +96,6 @@ export default function PengelolaLoginPage({ onLoginAdmin, onLoginOrganizer, onB
             </button>
           </form>
 
-          <div style={{ textAlign: 'center', marginTop: 22 }}>
-            <button type="button" className="btn btn-ghost" onClick={onBackStudent}>
-              ← Kembali ke Portal Mahasiswa
-            </button>
-          </div>
         </div>
       </section>
     </div>

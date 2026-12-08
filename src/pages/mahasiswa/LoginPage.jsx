@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { UserIcon, LockIcon, EyeIcon, GoogleIcon, CloseIcon } from '../../components/Icons'
 
-export default function LoginPage({ onLoginSuccess, onGoPengelola }) {
+export default function LoginPage({ onLoginSuccess }) {
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [showPass, setShowPass] = useState(false)
@@ -200,18 +200,6 @@ export default function LoginPage({ onLoginSuccess, onGoPengelola }) {
             </button>
           </div>
 
-          <div
-            style={{
-              marginTop: 18,
-              paddingTop: 14,
-              borderTop: '1px solid var(--color-border)',
-              textAlign: 'center',
-            }}
-          >
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onGoPengelola}>
-              Masuk Portal Pengelola (Admin / HIMA) →
-            </button>
-          </div>
         </div>
       </section>
 

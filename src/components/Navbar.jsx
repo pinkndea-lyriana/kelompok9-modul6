@@ -146,15 +146,7 @@ export default function Navbar({
               </div>
             )}
 
-            {portal === 'student' ? (
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm navbar-desktop-only"
-                onClick={() => handleNav('pengelola-login')}
-              >
-                Portal Pengelola
-              </button>
-            ) : (
+            {portal !== 'student' && (
               <button
                 type="button"
                 className="btn btn-ghost btn-sm navbar-desktop-only"
@@ -242,47 +234,16 @@ export default function Navbar({
             </nav>
 
             <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 14, borderTop: '1px solid var(--color-border)' }}>
-              {portal === 'student' ? (
-                <>
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-block"
-                    onClick={() => handleNav('pengelola-login')}
-                  >
-                    Portal Pengelola
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-block"
-                    onClick={() => {
-                      setDrawerOpen(false)
-                      onLogout()
-                    }}
-                  >
-                    Keluar
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-block"
-                    onClick={() => handleNav('beranda')}
-                  >
-                    Ke Portal Mahasiswa
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-block"
-                    onClick={() => {
-                      setDrawerOpen(false)
-                      onLogout()
-                    }}
-                  >
-                    Keluar
-                  </button>
-                </>
-              )}
+              <button
+                type="button"
+                className={portal === 'student' ? 'btn btn-secondary btn-block' : 'btn btn-primary btn-block'}
+                onClick={() => {
+                  setDrawerOpen(false)
+                  onLogout()
+                }}
+              >
+                Keluar
+              </button>
             </div>
           </aside>
         </div>

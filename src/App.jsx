@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   CURRENT_STUDENT,
   INITIAL_EVENTS,
@@ -40,8 +40,21 @@ function downloadCsvFile(filename, rows) {
   URL.revokeObjectURL(url)
 }
 
+function isPengelolaRoute() {
+  const path = window.location.pathname.toLowerCase()
+  const hash = window.location.hash.toLowerCase()
+  return (
+    path.startsWith('/pengelola') ||
+    path.startsWith('/admin') ||
+    hash.startsWith('#/pengelola') ||
+    hash.startsWith('#/admin')
+  )
+}
+
 export default function App() {
-  const [page, setPage] = useState('login')
+  const [page, setPage] = useState(() =>
+    isPengelolaRoute() ? 'pengelola-login' : 'login'
+  )
   const [student, setStudent] = useState(CURRENT_STUDENT)
   const [events, setEvents] = useState(INITIAL_EVENTS)
   const [savedIds, setSavedIds] = useState(['evt-figma-2026', 'evt-lkti-2026'])
@@ -71,7 +84,24 @@ export default function App() {
     time: '08.45 WIB',
   })
 
+  useEffect(() => {
+    const syncRoute = () => {
+      setPage(isPengelolaRoute() ? 'pengelola-login' : 'login')
+    }
+    window.addEventListener('hashchange', syncRoute)
+    window.addEventListener('popstate', syncRoute)
+    return () => {
+      window.removeEventListener('hashchange', syncRoute)
+      window.removeEventListener('popstate', syncRoute)
+    }
+  }, [])
+
   const navigate = (nextPage) => {
+    if (nextPage === 'pengelola-login') {
+      window.history.replaceState(null, '', '#/pengelola')
+    } else if (nextPage === 'login' && isPengelolaRoute()) {
+      window.history.replaceState(null, '', '/')
+    }
     setPage(nextPage)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -423,7 +453,6 @@ export default function App() {
         {page === 'login' && (
           <LoginPage
             onLoginSuccess={() => navigate('beranda')}
-            onGoPengelola={() => navigate('pengelola-login')}
           />
         )}
 
@@ -431,7 +460,6 @@ export default function App() {
           <PengelolaLoginPage
             onLoginAdmin={() => navigate('admin-dashboard')}
             onLoginOrganizer={() => navigate('org-kelola')}
-            onBackStudent={() => navigate('login')}
           />
         )}
 
