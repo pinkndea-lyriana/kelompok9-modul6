@@ -3,7 +3,7 @@
 Aplikasi web interaktif dua arah (*Read & Write*) berbasis **React + Vite** untuk manajemen kegiatan kemahasiswaan dan pelacakan poin SKPI di **Universitas 17 Agustus 1945 Surabaya (UNTAG Surabaya)** — Kelompok 9.
 
 ## Tautan Publik & Deliverables
-- **Link Live Web (Produksi):** `https://kelompok9-modul6.vercel.app/` *(perbarui dengan URL deploy terbaru Vercel/Netlify)*
+- **Link Live Web (Produksi):** `https://kelompok9-modul6.vercel.app dan https://kelompok9-modul6.vercel.app/pengelola`
 - **Repositori GitHub Publik:** `[Tempel link GitHub publik kelompok di sini]`
 - **Desain Figma Modul 5:** `[Tempel link Figma kelompok di sini]`
 
