@@ -1,5 +1,42 @@
 import React, { useMemo, useState } from 'react'
-import { SearchIcon } from '../../components/Icons'
+import { SearchIcon , AlertCircleIcon } from '../../components/Icons'
+
+function validateProposalForm(form) {
+  const errors = {}
+  const title = form.title.trim()
+  const scheduleLocation = form.scheduleLocation.trim()
+  const quotaSkpi = form.quotaSkpi.trim()
+  const waLink = form.waLink.trim()
+  const driveLink = form.driveLink.trim()
+
+  if (!title) {
+    errors.title = 'Judul kegiatan wajib diisi.'
+  } else if (title.length < 5) {
+    errors.title = 'Judul kegiatan minimal 5 karakter.'
+  }
+
+  if (!scheduleLocation) {
+    errors.scheduleLocation = 'Jadwal & lokasi pelaksanaan wajib diisi.'
+  } else if (scheduleLocation.length < 5) {
+    errors.scheduleLocation = 'Isi jadwal & lokasi dengan jelas (contoh: Sabtu, 5 Des 2026 • Gedung Q Lt. 3).'
+  }
+
+  if (!quotaSkpi) {
+    errors.quotaSkpi = 'Kuota & usulan poin SKPI wajib diisi.'
+  } else if (!/\d+/.test(quotaSkpi)) {
+    errors.quotaSkpi = 'Cantumkan angka kuota/poin (contoh: 80 Kursi • 10 Poin SKPI).'
+  }
+
+  if (waLink && !/^https?:\/\//i.test(waLink)) {
+    errors.waLink = 'Tautan WhatsApp harus diawali http:// atau https://'
+  }
+
+  if (driveLink && !/^https?:\/\//i.test(driveLink)) {
+    errors.driveLink = 'Tautan Google Drive harus diawali http:// atau https://'
+  }
+
+  return errors
+}
 
 export default function OrgKelolaAcaraPage({
   events,
@@ -11,6 +48,8 @@ export default function OrgKelolaAcaraPage({
   const [search, setSearch] = useState('')
   const [statusTab, setStatusTab] = useState('Semua Acara')
   const [formNotice, setFormNotice] = useState('')
+  const [touched, setTouched] = useState({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [form, setForm] = useState({
     title: '',
     scheduleLocation: '',
@@ -39,18 +78,46 @@ export default function OrgKelolaAcaraPage({
   const activeCount = himaEvents.filter((e) => e.status === 'Dipublikasikan').length
   const pendingCount = himaEvents.filter((e) => e.status === 'Menunggu').length
 
-  const handleSubmit = (e) => {
+  const fieldErrors = validateProposalForm(form)
+  const isFormValid = Object.keys(fieldErrors).length === 0
+
+  const markTouched = (field) => {
+    setTouched((prev) => ({ ...prev, [field]: true }))
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!form.title.trim()) return
-    onSubmitNewEvent(form)
-    setFormNotice('Pengajuan acara dikirim ke antrean persetujuan Admin PKA.')
-    setForm({
-      title: '',
-      scheduleLocation: '',
-      quotaSkpi: '',
-      waLink: '',
-      driveLink: '',
+    setTouched({
+      title: true,
+      scheduleLocation: true,
+      quotaSkpi: true,
+      waLink: true,
+      driveLink: true,
     })
+    if (!isFormValid || isSubmitting) return
+
+    setIsSubmitting(true)
+    try {
+      const sanitized = {
+        title: form.title.trim(),
+        scheduleLocation: form.scheduleLocation.trim(),
+        quotaSkpi: form.quotaSkpi.trim(),
+        waLink: form.waLink.trim(),
+        driveLink: form.driveLink.trim(),
+      }
+      await onSubmitNewEvent(sanitized)
+      setFormNotice('Pengajuan acara dikirim ke antrean persetujuan Admin PKA.')
+      setForm({
+        title: '',
+        scheduleLocation: '',
+        quotaSkpi: '',
+        waLink: '',
+        driveLink: '',
+      })
+      setTouched({})
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -84,9 +151,17 @@ export default function OrgKelolaAcaraPage({
           <button type="button" className="btn btn-outline" onClick={() => onNavigate('org-scan')}>
             Buka Scanner QR
           </button>
-          <a href="#form-pengajuan-hima" className="btn btn-primary">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() =>
+              document
+                .getElementById('form-pengajuan-hima')
+                ?.scrollIntoView({ behavior: 'smooth' })
+            }
+          >
             + Ajukan Acara Baru
-          </a>
+          </button>
         </div>
       </div>
 
@@ -154,38 +229,34 @@ export default function OrgKelolaAcaraPage({
           <table className="data-table">
             <thead>
               <tr>
-                <th>Nama Kegiatan</th>
+                <th>Judul Acara</th>
                 <th>Jadwal &amp; Lokasi</th>
+                <th>Pendaftar / Kuota</th>
                 <th>Poin SKPI</th>
-                <th>Kuota Terisi</th>
-                <th>Status</th>
-                <th>Kelola</th>
+                <th>Status Verifikasi</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((ev) => (
                 <tr key={ev.id}>
                   <td>
-                    <div style={{ fontWeight: 700 }}>{ev.fullCardTitle || ev.title}</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
-                      {ev.status === 'Dipublikasikan'
-                        ? `Batas Daftar: ${ev.deadlineLabel}`
-                        : `Diajukan ${ev.submittedDate} • Menunggu tinjauan PKA`}
-                    </div>
+                    <div style={{ fontWeight: 700 }}>{ev.shortTitle || ev.title}</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>{ev.categoryLabel}</div>
                   </td>
                   <td>
-                    <div style={{ fontWeight: 600 }}>{ev.dateLabel}</div>
+                    <div>{ev.dateLabel}</div>
                     <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>{ev.location}</div>
+                  </td>
+                  <td>
+                    <strong>{ev.quotaFilled}</strong> / {ev.quotaTotal} Peserta
                   </td>
                   <td>
                     <span className="badge badge-green">{ev.skpiPoints} Poin SKPI</span>
                   </td>
                   <td>
-                    {ev.quotaFilled} / {ev.quotaTotal} kursi
-                  </td>
-                  <td>
                     <span className={`badge ${ev.status === 'Dipublikasikan' ? 'badge-green' : 'badge-amber'}`}>
-                      {ev.status}
+                      {ev.status === 'Dipublikasikan' ? 'Dipublikasikan' : 'Menunggu Persetujuan'}
                     </span>
                   </td>
                   <td>
@@ -194,7 +265,7 @@ export default function OrgKelolaAcaraPage({
                         <>
                           <button
                             type="button"
-                            className="btn btn-secondary btn-sm"
+                            className="btn btn-outline btn-sm"
                             onClick={() => onNavigate('org-peserta')}
                           >
                             Peserta
@@ -211,7 +282,7 @@ export default function OrgKelolaAcaraPage({
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
-                          onClick={() =>
+                          onClick={() => {
                             setForm({
                               title: ev.title,
                               scheduleLocation: `${ev.dateLabel} • ${ev.location}`,
@@ -219,7 +290,8 @@ export default function OrgKelolaAcaraPage({
                               waLink: ev.waLink || '',
                               driveLink: ev.driveLink || '',
                             })
-                          }
+                            setTouched({})
+                          }}
                         >
                           Ubah Draft
                         </button>
@@ -253,61 +325,98 @@ export default function OrgKelolaAcaraPage({
           <span className="badge badge-amber">Verifikasi Admin Wajib</span>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="form-grid-3">
             <div className="form-group">
-              <label className="form-label">Judul Kegiatan</label>
+              <label className="form-label" htmlFor="hima-title">Judul Kegiatan</label>
               <input
+                id="hima-title"
                 type="text"
-                className="text-input"
-                required
-                placeholder="Contoh: Bootcamp React"
+                className={`text-input ${touched.title && fieldErrors.title ? 'input-has-error' : ''}`}
+                placeholder="Contoh: Bootcamp React & UI/UX"
                 value={form.title}
+                onBlur={() => markTouched('title')}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
               />
+              {touched.title && fieldErrors.title && (
+                <p className="input-error-msg" role="alert">
+                  <AlertCircleIcon size={15} /> {fieldErrors.title}
+                </p>
+              )}
             </div>
+
             <div className="form-group">
-              <label className="form-label">Jadwal &amp; Lokasi</label>
+              <label className="form-label" htmlFor="hima-schedule">Jadwal &amp; Lokasi</label>
               <input
+                id="hima-schedule"
                 type="text"
-                className="text-input"
+                className={`text-input ${touched.scheduleLocation && fieldErrors.scheduleLocation ? 'input-has-error' : ''}`}
                 placeholder="Sabtu, 5 Des 2026 • Gedung Q Lt. 3"
                 value={form.scheduleLocation}
+                onBlur={() => markTouched('scheduleLocation')}
                 onChange={(e) => setForm({ ...form, scheduleLocation: e.target.value })}
               />
+              {touched.scheduleLocation && fieldErrors.scheduleLocation && (
+                <p className="input-error-msg" role="alert">
+                  <AlertCircleIcon size={15} /> {fieldErrors.scheduleLocation}
+                </p>
+              )}
             </div>
+
             <div className="form-group">
-              <label className="form-label">Kuota &amp; Usulan Poin SKPI</label>
+              <label className="form-label" htmlFor="hima-quota">Kuota &amp; Usulan Poin SKPI</label>
               <input
+                id="hima-quota"
                 type="text"
-                className="text-input"
+                className={`text-input ${touched.quotaSkpi && fieldErrors.quotaSkpi ? 'input-has-error' : ''}`}
                 placeholder="80 Kursi • 10 Poin SKPI (Penalaran)"
                 value={form.quotaSkpi}
+                onBlur={() => markTouched('quotaSkpi')}
                 onChange={(e) => setForm({ ...form, quotaSkpi: e.target.value })}
               />
+              {touched.quotaSkpi && fieldErrors.quotaSkpi && (
+                <p className="input-error-msg" role="alert">
+                  <AlertCircleIcon size={15} /> {fieldErrors.quotaSkpi}
+                </p>
+              )}
             </div>
           </div>
 
           <div className="form-grid-2">
             <div className="form-group">
-              <label className="form-label">Link Grup WhatsApp (Opsional)</label>
+              <label className="form-label" htmlFor="hima-wa">Link Grup WhatsApp (Opsional)</label>
               <input
+                id="hima-wa"
                 type="url"
-                className="text-input"
+                className={`text-input ${touched.waLink && fieldErrors.waLink ? 'input-has-error' : ''}`}
                 placeholder="https://chat.whatsapp.com/..."
                 value={form.waLink}
+                onBlur={() => markTouched('waLink')}
                 onChange={(e) => setForm({ ...form, waLink: e.target.value })}
               />
+              {touched.waLink && fieldErrors.waLink && (
+                <p className="input-error-msg" role="alert">
+                  <AlertCircleIcon size={15} /> {fieldErrors.waLink}
+                </p>
+              )}
             </div>
+
             <div className="form-group">
-              <label className="form-label">Link Drive E-Sertifikat (Opsional)</label>
+              <label className="form-label" htmlFor="hima-drive">Link Drive E-Sertifikat (Opsional)</label>
               <input
+                id="hima-drive"
                 type="url"
-                className="text-input"
+                className={`text-input ${touched.driveLink && fieldErrors.driveLink ? 'input-has-error' : ''}`}
                 placeholder="https://drive.google.com/drive/folders/..."
                 value={form.driveLink}
+                onBlur={() => markTouched('driveLink')}
                 onChange={(e) => setForm({ ...form, driveLink: e.target.value })}
               />
+              {touched.driveLink && fieldErrors.driveLink && (
+                <p className="input-error-msg" role="alert">
+                  <AlertCircleIcon size={15} /> {fieldErrors.driveLink}
+                </p>
+              )}
             </div>
           </div>
 
@@ -322,18 +431,31 @@ export default function OrgKelolaAcaraPage({
             }}
           >
             <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
-              {formNotice ? <span className="inline-note">{formNotice}</span> : 'Poster acara (JPG/PNG maks. 2 MB) diperiksa otomatis saat diunggah.'}
+              {formNotice ? (
+                <span className="inline-note">{formNotice}</span>
+              ) : (
+                'Seluruh kolom utama wajib terisi valid sebelum dikirim ke antrean Admin PKA.'
+              )}
             </span>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="btn btn-outline"
-                onClick={() => { onSaveDraft(form); setFormNotice('Draft acara tersimpan.') }}
+                disabled={isSubmitting}
+                onClick={() => {
+                  onSaveDraft(form)
+                  setFormNotice('Draft acara tersimpan di perangkat.')
+                }}
               >
                 Simpan Draft
               </button>
-              <button type="submit" className="btn btn-primary">
-                Kirim untuk Persetujuan Admin
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={!isFormValid || isSubmitting}
+              >
+                {isSubmitting && <span className="btn-spinner" aria-hidden="true" />}
+                {isSubmitting ? 'Mengirim...' : 'Kirim untuk Persetujuan Admin'}
               </button>
             </div>
           </div>

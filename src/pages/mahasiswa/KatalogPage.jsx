@@ -1,10 +1,16 @@
 import React, { useMemo, useState } from 'react'
 import EventCard from '../../components/EventCard'
+import EventCardSkeleton from '../../components/EventCardSkeleton'
 import { SearchIcon, SlidersIcon, CloseIcon } from '../../components/Icons'
+import CustomSelect from '../../components/CustomSelect'
 
 export default function KatalogPage({
   events,
+  isLoadingEvents,
+  eventsError,
+  onRetryLoad,
   savedIds,
+  registeredIds = [],
   onToggleSave,
   onViewDetail,
   globalSearch,
@@ -114,15 +120,16 @@ export default function KatalogPage({
 
       <div className="filter-group">
         <p className="filter-group-title">Bulan Pelaksanaan</p>
-        <select
-          className="select-input"
+        <CustomSelect
           value={monthFilter}
-          onChange={(e) => setMonthFilter(e.target.value)}
-        >
-          <option value="November 2026">November 2026</option>
-          <option value="Desember 2026">Desember 2026</option>
-          <option value="Semua Bulan">Semua Bulan</option>
-        </select>
+          onChange={setMonthFilter}
+          ariaLabel="Pilih bulan pelaksanaan"
+          options={[
+            { value: 'November 2026', label: 'November 2026' },
+            { value: 'Desember 2026', label: 'Desember 2026' },
+            { value: 'Semua Bulan', label: 'Semua Bulan' },
+          ]}
+        />
       </div>
 
       <div className="filter-group">
@@ -195,22 +202,50 @@ export default function KatalogPage({
 
             <div className="catalog-meta-row">
               <span className="catalog-count-text">
-                Menampilkan <strong>{filteredEvents.length}</strong> kegiatan
+                {isLoadingEvents ? (
+                  'Memuat katalog...'
+                ) : (
+                  <>
+                    Menampilkan <strong>{filteredEvents.length}</strong> kegiatan
+                  </>
+                )}
               </span>
-              <select
-                className="select-input catalog-sort-select"
+              <CustomSelect
+                variant="compact"
+                align="right"
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                aria-label="Urutkan kegiatan"
-              >
-                <option value="deadline">Deadline Terdekat</option>
-                <option value="skpi">Poin SKPI Tertinggi</option>
-                <option value="kuota">Sisa Kuota Terbanyak</option>
-              </select>
+                onChange={setSortBy}
+                ariaLabel="Urutkan kegiatan"
+                options={[
+                  { value: 'deadline', label: 'Deadline Terdekat' },
+                  { value: 'skpi', label: 'Poin SKPI Tertinggi' },
+                  { value: 'kuota', label: 'Sisa Kuota Terbanyak' },
+                ]}
+              />
             </div>
           </div>
 
-          {filteredEvents.length === 0 ? (
+          {isLoadingEvents ? (
+            <div className="cards-grid-2" aria-label="Memuat daftar katalog kegiatan">
+              <EventCardSkeleton />
+              <EventCardSkeleton />
+              <EventCardSkeleton />
+              <EventCardSkeleton />
+            </div>
+          ) : eventsError ? (
+            <div className="card error-state-card" role="alert">
+              <div className="error-icon-circle">!</div>
+              <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>
+                Gagal Memuat Data Katalog
+              </h2>
+              <p style={{ margin: '0 0 20px', maxWidth: 440, fontSize: 14, color: 'var(--color-text-secondary)' }}>
+                {eventsError}
+              </p>
+              <button type="button" className="btn btn-primary" onClick={onRetryLoad}>
+                Coba Lagi
+              </button>
+            </div>
+          ) : filteredEvents.length === 0 ? (
             <div className="card empty-state-card">
               <div className="empty-icon-circle">
                 <SearchIcon size={28} />
@@ -260,6 +295,7 @@ export default function KatalogPage({
                   key={ev.id}
                   event={ev}
                   isSaved={savedIds.includes(ev.id)}
+                  isRegistered={registeredIds.includes(ev.id)}
                   onToggleSave={onToggleSave}
                   onViewDetail={onViewDetail}
                   showDeadline

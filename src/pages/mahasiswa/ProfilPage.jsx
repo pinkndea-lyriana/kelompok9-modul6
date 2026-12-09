@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { ArrowUpRightIcon, AlertCircleIcon } from '../../components/Icons'
 import { SIM_UNTAG_URL } from '../../data/mockData'
 
 export default function ProfilPage({
@@ -7,12 +8,15 @@ export default function ProfilPage({
   upcomingTickets,
   savedCount,
   onUpdateStudent,
+  onResetDemoData,
   onNavigate,
   onLogout,
 }) {
   const [phone, setPhone] = useState(student.phone || '0812-3456-7890')
+  const [phoneError, setPhoneError] = useState('')
   const [notifReminder, setNotifReminder] = useState(true)
   const [notifSkpi, setNotifSkpi] = useState(true)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [savedFlag, setSavedFlag] = useState(false)
 
   const totalPoints = completedTickets.reduce((s, t) => s + t.skpiPoints, 0)
@@ -25,11 +29,36 @@ export default function ProfilPage({
     .filter((t) => t.skpiField === 'Minat & Bakat')
     .reduce((s, t) => s + t.skpiPoints, 0)
 
+  const validatePhone = (raw) => {
+    const trimmed = raw.trim()
+    const digits = trimmed.replace(/\D/g, '')
+    if (!trimmed) {
+      return 'Nomor WhatsApp aktif wajib diisi.'
+    }
+    if (digits.length < 9 || digits.length > 15) {
+      return 'Nomor WhatsApp harus terdiri dari 9–15 digit angka (contoh: 0812-3456-7890).'
+    }
+    return ''
+  }
+
   const handleSave = (e) => {
     e.preventDefault()
-    onUpdateStudent({ phone })
-    setSavedFlag(true)
-    window.setTimeout(() => setSavedFlag(false), 2500)
+    if (isSubmitting) return
+    const err = validatePhone(phone)
+    if (err) {
+      setPhoneError(err)
+      return
+    }
+    setPhoneError('')
+    setIsSubmitting(true)
+    const cleanPhone = phone.trim()
+    window.setTimeout(() => {
+      setPhone(cleanPhone)
+      onUpdateStudent({ phone: cleanPhone })
+      setIsSubmitting(false)
+      setSavedFlag(true)
+      window.setTimeout(() => setSavedFlag(false), 2500)
+    }, 450)
   }
 
   return (
@@ -71,6 +100,11 @@ export default function ProfilPage({
             <button type="button" className="btn btn-outline btn-block" onClick={() => onNavigate('riwayat')}>
               Lihat Riwayat Tiket
             </button>
+            {onResetDemoData && (
+              <button type="button" className="btn btn-ghost btn-block" onClick={onResetDemoData}>
+                Reset Data Simulasi
+              </button>
+            )}
             <button type="button" className="btn btn-secondary btn-block" onClick={onLogout}>
               Keluar Akun
             </button>
@@ -92,7 +126,8 @@ export default function ProfilPage({
                 rel="noopener noreferrer"
                 className="btn btn-primary btn-sm"
               >
-                Lapor ke SIMPOINT ↗
+                <span>Lapor ke SIMPOINT</span>
+                <ArrowUpRightIcon size={14} />
               </a>
             </div>
 
@@ -124,20 +159,31 @@ export default function ProfilPage({
               Nama dan NBI disinkronkan dari sistem akademik kampus dan digunakan otomatis pada E-Sertifikat.
             </p>
 
-            <form onSubmit={handleSave}>
+            <form onSubmit={handleSave} noValidate>
               <div className="form-grid-2">
                 <div className="form-group">
                   <label className="form-label">Email Kampus</label>
                   <input type="email" className="text-input" value={student.email} disabled />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Nomor WhatsApp Aktif</label>
+                  <label className="form-label" htmlFor="profil-phone">Nomor WhatsApp Aktif</label>
                   <input
+                    id="profil-phone"
                     type="text"
-                    className="text-input"
+                    disabled={isSubmitting}
+                    className={`text-input ${phoneError ? 'input-has-error' : ''}`}
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onBlur={() => setPhoneError(validatePhone(phone))}
+                    onChange={(e) => {
+                      setPhone(e.target.value)
+                      if (phoneError) setPhoneError('')
+                    }}
                   />
+                  {phoneError && (
+                    <p className="input-error-msg" role="alert">
+                      <AlertCircleIcon size={15} /> {phoneError}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -146,6 +192,7 @@ export default function ProfilPage({
                   <input
                     type="checkbox"
                     checked={notifReminder}
+                    disabled={isSubmitting}
                     onChange={(e) => setNotifReminder(e.target.checked)}
                   />
                   <span>Kirim pengingat jadwal H-1 untuk acara yang sudah didaftarkan</span>
@@ -154,6 +201,7 @@ export default function ProfilPage({
                   <input
                     type="checkbox"
                     checked={notifSkpi}
+                    disabled={isSubmitting}
                     onChange={(e) => setNotifSkpi(e.target.checked)}
                   />
                   <span>Tampilkan notifikasi saat E-Sertifikat baru tersedia dari panitia</span>
@@ -161,8 +209,9 @@ export default function ProfilPage({
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-                <button type="submit" className="btn btn-primary">
-                  Simpan Perubahan
+                <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                  {isSubmitting && <span className="btn-spinner" aria-hidden="true" />}
+                  <span>{isSubmitting ? 'Mengirim...' : 'Simpan Perubahan'}</span>
                 </button>
                 {savedFlag && <span className="inline-note">Perubahan profil tersimpan.</span>}
               </div>

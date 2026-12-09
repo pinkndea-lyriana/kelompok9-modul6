@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { SearchIcon, CloseIcon } from '../../components/Icons'
+import { SearchIcon, CloseIcon, AlertCircleIcon } from '../../components/Icons'
 
 export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAddOrg }) {
   const [search, setSearch] = useState('')
@@ -7,9 +7,12 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
   const [editUser, setEditUser] = useState(null)
   const [nextRole, setNextRole] = useState('Penyelenggara')
   const [nextOrg, setNextOrg] = useState('HIMA Teknik Informatika')
+  const [isSavingRole, setIsSavingRole] = useState(false)
   const [orgModal, setOrgModal] = useState(false)
   const [orgName, setOrgName] = useState('')
   const [orgCode, setOrgCode] = useState('')
+  const [orgError, setOrgError] = useState('')
+  const [isAddingOrg, setIsAddingOrg] = useState(false)
 
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -28,21 +31,39 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
 
   const saveRole = (e) => {
     e.preventDefault()
-    if (!editUser) return
-    onUpdateUserRole(editUser.id, nextRole, nextRole === 'Mahasiswa' ? '-' : nextOrg)
-    setEditUser(null)
+    if (!editUser || isSavingRole) return
+    setIsSavingRole(true)
+    window.setTimeout(() => {
+      onUpdateUserRole(editUser.id, nextRole, nextRole === 'Mahasiswa' ? '-' : nextOrg)
+      setIsSavingRole(false)
+      setEditUser(null)
+    }, 450)
   }
 
   const handleAddOrg = (e) => {
     e.preventDefault()
-    if (!orgName.trim()) return
-    onAddOrg({
-      code: (orgCode.trim() || orgName.slice(0, 2)).toUpperCase(),
-      name: orgName.trim(),
-    })
-    setOrgName('')
-    setOrgCode('')
-    setOrgModal(false)
+    if (isAddingOrg) return
+    const cleanName = orgName.trim()
+    if (!cleanName) {
+      setOrgError('Nama organisasi wajib diisi.')
+      return
+    }
+    if (cleanName.length < 3) {
+      setOrgError('Nama organisasi minimal terdiri dari 3 karakter.')
+      return
+    }
+    setOrgError('')
+    setIsAddingOrg(true)
+    window.setTimeout(() => {
+      onAddOrg({
+        code: (orgCode.trim() || cleanName.slice(0, 2)).toUpperCase(),
+        name: cleanName,
+      })
+      setOrgName('')
+      setOrgCode('')
+      setIsAddingOrg(false)
+      setOrgModal(false)
+    }, 450)
   }
 
   return (
@@ -73,7 +94,16 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
           </p>
         </div>
         <div className="header-actions">
-          <button type="button" className="btn btn-outline" onClick={() => setOrgModal(true)}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => {
+              setOrgError('')
+              setOrgName('')
+              setOrgCode('')
+              setOrgModal(true)
+            }}
+          >
             + Tambah Organisasi
           </button>
           <button
@@ -191,9 +221,9 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
       </div>
 
       {editUser && (
-        <div className="modal-overlay" onClick={() => setEditUser(null)} role="dialog" aria-modal="true">
+        <div className="modal-overlay" onClick={() => !isSavingRole && setEditUser(null)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setEditUser(null)}>
+            <button type="button" className="modal-close" disabled={isSavingRole} onClick={() => setEditUser(null)}>
               <CloseIcon size={18} />
             </button>
             <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>Tetapkan Role Pengguna</h2>
@@ -203,7 +233,12 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
             <form onSubmit={saveRole}>
               <div className="form-group">
                 <label className="form-label">Role Aktif</label>
-                <select className="select-input" value={nextRole} onChange={(e) => setNextRole(e.target.value)}>
+                <select
+                  className="select-input"
+                  disabled={isSavingRole}
+                  value={nextRole}
+                  onChange={(e) => setNextRole(e.target.value)}
+                >
                   <option value="Mahasiswa">Mahasiswa</option>
                   <option value="Penyelenggara">Penyelenggara</option>
                   <option value="Admin">Admin</option>
@@ -212,7 +247,12 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
               {nextRole !== 'Mahasiswa' && (
                 <div className="form-group">
                   <label className="form-label">Organisasi Terkait</label>
-                  <select className="select-input" value={nextOrg} onChange={(e) => setNextOrg(e.target.value)}>
+                  <select
+                    className="select-input"
+                    disabled={isSavingRole}
+                    value={nextOrg}
+                    onChange={(e) => setNextOrg(e.target.value)}
+                  >
                     <option value="PKA UNTAG Surabaya">PKA UNTAG Surabaya</option>
                     {orgs.map((o) => (
                       <option key={o.id} value={o.name}>
@@ -223,11 +263,17 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
                 </div>
               )}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setEditUser(null)}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={isSavingRole}
+                  onClick={() => setEditUser(null)}
+                >
                   Batal
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Simpan Perubahan
+                <button type="submit" className="btn btn-primary" disabled={isSavingRole}>
+                  {isSavingRole && <span className="btn-spinner" aria-hidden="true" />}
+                  <span>{isSavingRole ? 'Mengirim...' : 'Simpan Perubahan'}</span>
                 </button>
               </div>
             </form>
@@ -236,28 +282,39 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
       )}
 
       {orgModal && (
-        <div className="modal-overlay" onClick={() => setOrgModal(false)} role="dialog" aria-modal="true">
+        <div className="modal-overlay" onClick={() => !isAddingOrg && setOrgModal(false)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setOrgModal(false)}>
+            <button type="button" className="modal-close" disabled={isAddingOrg} onClick={() => setOrgModal(false)}>
               <CloseIcon size={18} />
             </button>
             <h2 style={{ margin: '0 0 14px', fontSize: 20, fontWeight: 800 }}>Tambah Organisasi Kampus</h2>
-            <form onSubmit={handleAddOrg}>
+            <form onSubmit={handleAddOrg} noValidate>
               <div className="form-group">
-                <label className="form-label">Nama Organisasi</label>
+                <label className="form-label" htmlFor="org-name-input">Nama Organisasi</label>
                 <input
+                  id="org-name-input"
                   type="text"
-                  className="text-input"
-                  required
+                  disabled={isAddingOrg}
+                  className={`text-input ${orgError ? 'input-has-error' : ''}`}
                   placeholder="Contoh: UKM Robotika UNTAG"
                   value={orgName}
-                  onChange={(e) => setOrgName(e.target.value)}
+                  onChange={(e) => {
+                    setOrgName(e.target.value)
+                    if (orgError) setOrgError('')
+                  }}
                 />
+                {orgError && (
+                  <p className="input-error-msg" role="alert">
+                    <AlertCircleIcon size={15} /> {orgError}
+                  </p>
+                )}
               </div>
               <div className="form-group">
-                <label className="form-label">Inisial / Kode (2 Huruf)</label>
+                <label className="form-label" htmlFor="org-code-input">Inisial / Kode (2-3 Huruf)</label>
                 <input
+                  id="org-code-input"
                   type="text"
+                  disabled={isAddingOrg}
                   className="text-input"
                   maxLength={3}
                   placeholder="UR"
@@ -266,11 +323,17 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
                 />
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setOrgModal(false)}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={isAddingOrg}
+                  onClick={() => setOrgModal(false)}
+                >
                   Batal
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Tambah Organisasi
+                <button type="submit" className="btn btn-primary" disabled={isAddingOrg}>
+                  {isAddingOrg && <span className="btn-spinner" aria-hidden="true" />}
+                  <span>{isAddingOrg ? 'Mengirim...' : 'Tambah Organisasi'}</span>
                 </button>
               </div>
             </form>

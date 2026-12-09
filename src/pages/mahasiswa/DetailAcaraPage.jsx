@@ -1,5 +1,5 @@
 import React from 'react'
-import { EventBannerIllustration } from '../../components/Icons'
+import { EventBannerIllustration, ArrowLeftIcon } from '../../components/Icons'
 
 export default function DetailAcaraPage({
   event,
@@ -16,7 +16,8 @@ export default function DetailAcaraPage({
   return (
     <div className="container section-py">
       <button type="button" className="btn btn-ghost" style={{ paddingLeft: 0, marginBottom: 16 }} onClick={onBack}>
-        ← Kembali ke Katalog Acara
+        <ArrowLeftIcon size={16} />
+        <span>Kembali ke Katalog Acara</span>
       </button>
 
       <div className="detail-grid">

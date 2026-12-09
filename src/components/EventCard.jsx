@@ -4,6 +4,7 @@ import { EventBannerIllustration, BookmarkIcon, MapPinIcon } from './Icons'
 export default function EventCard({
   event,
   isSaved,
+  isRegistered = false,
   onToggleSave,
   onViewDetail,
   showDeadline = false,
@@ -24,19 +25,34 @@ export default function EventCard({
       : 'badge-amber'
 
   return (
-    <article className="event-card">
+    <article className={`event-card ${isRegistered ? 'event-card--registered' : ''}`}>
       <div className="event-banner" onClick={() => onViewDetail(event.id)}>
         <EventBannerIllustration type={event.bannerType} />
-        <div className="event-banner-overlay-badges">
+        <div
+          className={`event-banner-overlay-badges ${
+            isRegistered ? 'has-registered-pill' : ''
+          }`}
+        >
           {event.isSkpi && <span className="badge badge-green">{event.skpiPoints} Poin SKPI</span>}
-          <span className={`badge ${urgencyClass}`}>{urgencyText}</span>
+          {!isRegistered && <span className={`badge ${urgencyClass}`}>{urgencyText}</span>}
         </div>
+        {isRegistered && (
+          <span className="event-banner-registered-pill" aria-label="Sudah terdaftar">
+            <span>Terdaftar</span>
+          </span>
+        )}
       </div>
 
       <div className="event-card-body">
         <div className="event-badges event-badges-desktop">
           {event.isSkpi && <span className="badge badge-green">{event.skpiPoints} Poin SKPI</span>}
-          <span className={`badge ${urgencyClass}`}>{urgencyText}</span>
+          {isRegistered ? (
+            <span className="badge badge-registered">
+              <span>Sudah Terdaftar</span>
+            </span>
+          ) : (
+            <span className={`badge ${urgencyClass}`}>{urgencyText}</span>
+          )}
         </div>
 
         <h3 className="event-title" onClick={() => onViewDetail(event.id)}>
@@ -52,20 +68,26 @@ export default function EventCard({
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{event.location}</span>
         </div>
 
-        {showDeadline && (
+        {showDeadline && !isRegistered && (
           <p className="event-deadline event-deadline-desktop">
             Batas Daftar: {event.deadlineLabel}
           </p>
         )}
 
-        {/* Desktop Actions (Figma Exact — Tersimpan tanpa centang) */}
+        {isRegistered && (
+          <p className="event-registered-note event-deadline-desktop">
+            E-Tiket aktif tersimpan di Riwayat Tiket
+          </p>
+        )}
+
+        {/* Desktop Actions */}
         <div className="event-card-actions">
           <button
             type="button"
-            className="btn btn-outline btn-detail"
+            className={`btn ${isRegistered ? 'btn-registered-outline' : 'btn-outline'} btn-detail`}
             onClick={() => onViewDetail(event.id)}
           >
-            Lihat Detail &amp; Jadwal
+            {isRegistered ? 'Lihat Detail & Tiket' : 'Lihat Detail & Jadwal'}
           </button>
           <button
             type="button"
@@ -81,13 +103,19 @@ export default function EventCard({
           </button>
         </div>
 
-        {/* Mobile Compact Footer (Luarkampus 2-column box style) */}
+        {/* Mobile Compact Footer */}
         <div className="event-card-mobile-footer">
           <div className="event-mobile-dates">
             <div>Tanggal: {event.shortDate || event.dateLabel}</div>
-            <div className="event-mobile-deadline">
-              Deadline: {event.deadlineCompact || event.deadlineShort}
-            </div>
+            {isRegistered ? (
+              <div className="event-mobile-registered">
+                <span>Sudah Terdaftar</span>
+              </div>
+            ) : (
+              <div className="event-mobile-deadline">
+                Deadline: {event.deadlineCompact || event.deadlineShort}
+              </div>
+            )}
           </div>
           <button
             type="button"
