@@ -1,10 +1,16 @@
 import React, { useState } from 'react'
-import { SearchIcon } from '../../components/Icons'
+import { SearchIcon, ArrowRightIcon } from '../../components/Icons'
+import CustomSelect from '../../components/CustomSelect'
 import EventCard from '../../components/EventCard'
+import EventCardSkeleton from '../../components/EventCardSkeleton'
 
 export default function BerandaPage({
   events,
+  isLoadingEvents,
+  eventsError,
+  onRetryLoad,
   savedIds,
+  registeredIds = [],
   onToggleSave,
   onViewDetail,
   onSearchToCatalog,
@@ -52,16 +58,17 @@ export default function BerandaPage({
                   onChange={(e) => setKeyword(e.target.value)}
                 />
               </div>
-              <select
-                className="hero-month-select"
+              <CustomSelect
+                variant="hero"
                 value={month}
-                onChange={(e) => setMonth(e.target.value)}
-                aria-label="Pilih bulan kegiatan"
-              >
-                <option value="November 2026">November 2026</option>
-                <option value="Desember 2026">Desember 2026</option>
-                <option value="Semua Bulan">Semua Bulan</option>
-              </select>
+                onChange={setMonth}
+                ariaLabel="Pilih bulan kegiatan"
+                options={[
+                  { value: 'November 2026', label: 'November 2026' },
+                  { value: 'Desember 2026', label: 'Desember 2026' },
+                  { value: 'Semua Bulan', label: 'Semua Bulan' },
+                ]}
+              />
               <button type="submit" className="btn btn-primary">
                 Cari Kegiatan
               </button>
@@ -136,21 +143,44 @@ export default function BerandaPage({
             </p>
           </div>
           <button type="button" className="btn btn-ghost" onClick={() => onNavigate('katalog')}>
-            Lihat Semua Acara →
+            <span>Lihat Semua Acara</span>
+            <ArrowRightIcon size={16} />
           </button>
         </div>
 
-        <div className="cards-grid-3">
-          {featuredEvents.map((ev) => (
-            <EventCard
-              key={ev.id}
-              event={ev}
-              isSaved={savedIds.includes(ev.id)}
-              onToggleSave={onToggleSave}
-              onViewDetail={onViewDetail}
-            />
-          ))}
-        </div>
+        {isLoadingEvents ? (
+          <div className="cards-grid-3" aria-label="Memuat daftar kegiatan">
+            <EventCardSkeleton />
+            <EventCardSkeleton />
+            <EventCardSkeleton />
+          </div>
+        ) : eventsError ? (
+          <div className="card error-state-card" role="alert">
+            <div className="error-icon-circle">!</div>
+            <h3 style={{ margin: '0 0 8px', fontSize: 19, fontWeight: 800 }}>
+              Gagal Memuat Daftar Kegiatan
+            </h3>
+            <p style={{ margin: '0 0 20px', maxWidth: 440, fontSize: 14, color: 'var(--color-text-secondary)' }}>
+              {eventsError}
+            </p>
+            <button type="button" className="btn btn-primary" onClick={onRetryLoad}>
+              Coba Lagi
+            </button>
+          </div>
+        ) : (
+          <div className="cards-grid-3">
+            {featuredEvents.map((ev) => (
+              <EventCard
+                key={ev.id}
+                event={ev}
+                isSaved={savedIds.includes(ev.id)}
+                isRegistered={registeredIds.includes(ev.id)}
+                onToggleSave={onToggleSave}
+                onViewDetail={onViewDetail}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   )

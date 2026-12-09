@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { SearchIcon } from '../../components/Icons'
+import { SearchIcon, ArrowLeftIcon, AlertCircleIcon } from '../../components/Icons'
 
 export default function OrgScanQRPage({
   scanLogs,
@@ -9,13 +9,25 @@ export default function OrgScanQRPage({
   onNavigate,
 }) {
   const [manualCode, setManualCode] = useState('')
+  const [codeError, setCodeError] = useState('')
+  const [isVerifying, setIsVerifying] = useState(false)
   const [quickSearch, setQuickSearch] = useState('')
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!manualCode.trim()) return
-    onVerifyTicket(manualCode.trim())
-    setManualCode('')
+    if (isVerifying) return
+    const cleanCode = manualCode.trim()
+    if (!cleanCode) {
+      setCodeError('Masukkan kode tiket E-Tiket peserta terlebih dahulu (contoh: UNTAG-2026-0907).')
+      return
+    }
+    setCodeError('')
+    setIsVerifying(true)
+    window.setTimeout(() => {
+      onVerifyTicket(cleanCode)
+      setManualCode('')
+      setIsVerifying(false)
+    }, 450)
   }
 
   return (
@@ -47,7 +59,8 @@ export default function OrgScanQRPage({
         </div>
         <div className="header-actions">
           <button type="button" className="btn btn-outline" onClick={() => onNavigate('org-peserta')}>
-            ← Kembali ke Daftar Peserta
+            <ArrowLeftIcon size={16} />
+            <span>Kembali ke Daftar Peserta</span>
           </button>
         </div>
       </div>
@@ -94,7 +107,7 @@ export default function OrgScanQRPage({
             Verifikasi diproses otomatis di server untuk mencegah check-in ganda
           </p>
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <label className="form-label" htmlFor="manual-ticket-code">
               Verifikasi Cadangan (Jika Kamera Terkendala)
             </label>
@@ -102,15 +115,25 @@ export default function OrgScanQRPage({
               <input
                 id="manual-ticket-code"
                 type="text"
-                className="text-input"
+                disabled={isVerifying}
+                className={`text-input ${codeError ? 'input-has-error' : ''}`}
                 placeholder="Contoh: UNTAG-2026-0907"
                 value={manualCode}
-                onChange={(e) => setManualCode(e.target.value)}
+                onChange={(e) => {
+                  setManualCode(e.target.value)
+                  if (codeError) setCodeError('')
+                }}
               />
-              <button type="submit" className="btn btn-primary">
-                Verifikasi
+              <button type="submit" className="btn btn-primary" disabled={isVerifying}>
+                {isVerifying && <span className="btn-spinner" aria-hidden="true" />}
+                <span>{isVerifying ? 'Mengirim...' : 'Verifikasi'}</span>
               </button>
             </div>
+            {codeError && (
+              <p className="input-error-msg" role="alert">
+                <AlertCircleIcon size={15} /> {codeError}
+              </p>
+            )}
           </form>
         </div>
 

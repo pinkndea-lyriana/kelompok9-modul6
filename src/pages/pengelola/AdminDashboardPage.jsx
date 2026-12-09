@@ -1,5 +1,38 @@
 import React, { useMemo, useState } from 'react'
-import { SearchIcon, CloseIcon } from '../../components/Icons'
+import { SearchIcon, CloseIcon, ArrowRightIcon, AlertCircleIcon } from '../../components/Icons'
+
+function validateOfficialForm(ev) {
+  const errors = {}
+  const title = ev.title.trim()
+  const dateLabel = ev.dateLabel.trim()
+  const location = ev.location.trim()
+  const skpi = Number(ev.skpiPoints)
+  const quota = Number(ev.quotaTotal)
+
+  if (!title) {
+    errors.title = 'Judul kegiatan wajib diisi.'
+  } else if (title.length < 5) {
+    errors.title = 'Judul kegiatan minimal terdiri dari 5 karakter.'
+  }
+
+  if (!dateLabel) {
+    errors.dateLabel = 'Jadwal pelaksanaan wajib diisi.'
+  }
+
+  if (!location) {
+    errors.location = 'Lokasi kegiatan wajib diisi.'
+  }
+
+  if (String(ev.skpiPoints).trim() === '' || Number.isNaN(skpi) || skpi < 0 || skpi > 100) {
+    errors.skpiPoints = 'Poin SKPI harus berupa angka antara 0–100.'
+  }
+
+  if (String(ev.quotaTotal).trim() === '' || Number.isNaN(quota) || quota < 1) {
+    errors.quotaTotal = 'Kuota kursi minimal 1 peserta.'
+  }
+
+  return errors
+}
 
 export default function AdminDashboardPage({
   events,
@@ -14,8 +47,12 @@ export default function AdminDashboardPage({
   const [queueTab, setQueueTab] = useState('Menunggu')
   const [rejectTarget, setRejectTarget] = useState(null)
   const [rejectReason, setRejectReason] = useState('')
+  const [rejectError, setRejectError] = useState('')
+  const [isRejecting, setIsRejecting] = useState(false)
   const [detailTarget, setDetailTarget] = useState(null)
   const [addModalOpen, setAddModalOpen] = useState(false)
+  const [officialTouched, setOfficialTouched] = useState({})
+  const [isAddingOfficial, setIsAddingOfficial] = useState(false)
   const [newEvent, setNewEvent] = useState({
     title: '',
     organizer: 'PKA UNTAG Surabaya',
@@ -39,27 +76,62 @@ export default function AdminDashboardPage({
     })
   }, [events, queueTab, search])
 
+  const officialErrors = validateOfficialForm(newEvent)
+  const isOfficialValid = Object.keys(officialErrors).length === 0
+
   const submitReject = (e) => {
     e.preventDefault()
-    if (!rejectTarget || !rejectReason.trim()) return
-    onRejectEvent(rejectTarget.id, rejectReason.trim())
-    setRejectTarget(null)
-    setRejectReason('')
+    if (!rejectTarget || isRejecting) return
+    const cleanReason = rejectReason.trim()
+    if (!cleanReason) {
+      setRejectError('Alasan penolakan wajib diisi agar tercatat di Audit Log.')
+      return
+    }
+    if (cleanReason.length < 5) {
+      setRejectError('Alasan penolakan minimal terdiri dari 5 karakter.')
+      return
+    }
+    setRejectError('')
+    setIsRejecting(true)
+    window.setTimeout(() => {
+      onRejectEvent(rejectTarget.id, cleanReason)
+      setIsRejecting(false)
+      setRejectTarget(null)
+      setRejectReason('')
+    }, 450)
   }
 
   const submitOfficial = (e) => {
     e.preventDefault()
-    if (!newEvent.title.trim()) return
-    onAddOfficialEvent(newEvent)
-    setAddModalOpen(false)
-    setNewEvent({
-      title: '',
-      organizer: 'PKA UNTAG Surabaya',
-      dateLabel: 'Sabtu, 12 Des 2026',
-      location: 'Auditorium Graha Widya',
-      skpiPoints: '15',
-      quotaTotal: '100',
+    if (isAddingOfficial) return
+    setOfficialTouched({
+      title: true,
+      dateLabel: true,
+      location: true,
+      skpiPoints: true,
+      quotaTotal: true,
     })
+    if (!isOfficialValid) return
+    setIsAddingOfficial(true)
+    window.setTimeout(() => {
+      onAddOfficialEvent({
+        ...newEvent,
+        title: newEvent.title.trim(),
+        dateLabel: newEvent.dateLabel.trim(),
+        location: newEvent.location.trim(),
+      })
+      setIsAddingOfficial(false)
+      setAddModalOpen(false)
+      setOfficialTouched({})
+      setNewEvent({
+        title: '',
+        organizer: 'PKA UNTAG Surabaya',
+        dateLabel: 'Sabtu, 12 Des 2026',
+        location: 'Auditorium Graha Widya',
+        skpiPoints: '15',
+        quotaTotal: '100',
+      })
+    }, 450)
   }
 
   return (
@@ -93,7 +165,14 @@ export default function AdminDashboardPage({
           <button type="button" className="btn btn-outline" onClick={onExportCsv}>
             Ekspor Rekap CSV
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => setAddModalOpen(true)}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              setOfficialTouched({})
+              setAddModalOpen(true)
+            }}
+          >
             + Tambah Acara Resmi
           </button>
         </div>
@@ -235,7 +314,11 @@ export default function AdminDashboardPage({
                             <button
                               type="button"
                               className="btn btn-outline btn-sm"
-                              onClick={() => setRejectTarget(ev)}
+                              onClick={() => {
+                                setRejectError('')
+                                setRejectReason('')
+                                setRejectTarget(ev)
+                              }}
                             >
                               Tolak
                             </button>
@@ -268,7 +351,8 @@ export default function AdminDashboardPage({
               </p>
             </div>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('admin-monitoring')}>
-              Lihat Semua →
+              <span>Lihat Semua</span>
+              <ArrowRightIcon size={15} />
             </button>
           </div>
           <div className="table-scroll">
@@ -338,33 +422,48 @@ export default function AdminDashboardPage({
       </div>
 
       {rejectTarget && (
-        <div className="modal-overlay" onClick={() => setRejectTarget(null)} role="dialog" aria-modal="true">
+        <div className="modal-overlay" onClick={() => !isRejecting && setRejectTarget(null)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setRejectTarget(null)}>
+            <button type="button" className="modal-close" disabled={isRejecting} onClick={() => setRejectTarget(null)}>
               <CloseIcon size={18} />
             </button>
             <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>Tolak Pengajuan Acara</h2>
             <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Masukkan alasan penolakan untuk <strong>{rejectTarget.title}</strong> agar dicatat ke audit log.
             </p>
-            <form onSubmit={submitReject}>
+            <form onSubmit={submitReject} noValidate>
               <div className="form-group">
-                <label className="form-label">Alasan Penolakan</label>
+                <label className="form-label" htmlFor="reject-reason-input">Alasan Penolakan</label>
                 <textarea
-                  className="textarea-input"
+                  id="reject-reason-input"
+                  className={`textarea-input ${rejectError ? 'input-has-error' : ''}`}
                   rows={3}
-                  required
+                  disabled={isRejecting}
                   placeholder="Contoh: Jadwal ruangan bentrok dengan kegiatan lain"
                   value={rejectReason}
-                  onChange={(e) => setRejectReason(e.target.value)}
+                  onChange={(e) => {
+                    setRejectReason(e.target.value)
+                    if (rejectError) setRejectError('')
+                  }}
                 />
+                {rejectError && (
+                  <p className="input-error-msg" role="alert">
+                    <AlertCircleIcon size={15} /> {rejectError}
+                  </p>
+                )}
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setRejectTarget(null)}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={isRejecting}
+                  onClick={() => setRejectTarget(null)}
+                >
                   Batal
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Konfirmasi Tolak
+                <button type="submit" className="btn btn-primary" disabled={isRejecting}>
+                  {isRejecting && <span className="btn-spinner" aria-hidden="true" />}
+                  <span>{isRejecting ? 'Mengirim...' : 'Konfirmasi Tolak'}</span>
                 </button>
               </div>
             </form>
@@ -411,68 +510,113 @@ export default function AdminDashboardPage({
       )}
 
       {addModalOpen && (
-        <div className="modal-overlay" onClick={() => setAddModalOpen(false)} role="dialog" aria-modal="true">
+        <div className="modal-overlay" onClick={() => !isAddingOfficial && setAddModalOpen(false)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setAddModalOpen(false)}>
+            <button type="button" className="modal-close" disabled={isAddingOfficial} onClick={() => setAddModalOpen(false)}>
               <CloseIcon size={18} />
             </button>
             <h2 style={{ margin: '0 0 14px', fontSize: 20, fontWeight: 800 }}>Tambah Acara Resmi PKA</h2>
-            <form onSubmit={submitOfficial}>
+            <form onSubmit={submitOfficial} noValidate>
               <div className="form-group">
-                <label className="form-label">Judul Kegiatan</label>
+                <label className="form-label" htmlFor="official-title">Judul Kegiatan</label>
                 <input
+                  id="official-title"
                   type="text"
-                  className="text-input"
-                  required
+                  disabled={isAddingOfficial}
+                  className={`text-input ${officialTouched.title && officialErrors.title ? 'input-has-error' : ''}`}
                   placeholder="Contoh: Kuliah Umum Inovasi Digital"
                   value={newEvent.title}
+                  onBlur={() => setOfficialTouched((p) => ({ ...p, title: true }))}
                   onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
                 />
+                {officialTouched.title && officialErrors.title && (
+                  <p className="input-error-msg" role="alert">
+                    <AlertCircleIcon size={15} /> {officialErrors.title}
+                  </p>
+                )}
               </div>
               <div className="form-grid-2">
                 <div className="form-group">
-                  <label className="form-label">Jadwal</label>
+                  <label className="form-label" htmlFor="official-date">Jadwal</label>
                   <input
+                    id="official-date"
                     type="text"
-                    className="text-input"
+                    disabled={isAddingOfficial}
+                    className={`text-input ${officialTouched.dateLabel && officialErrors.dateLabel ? 'input-has-error' : ''}`}
                     value={newEvent.dateLabel}
+                    onBlur={() => setOfficialTouched((p) => ({ ...p, dateLabel: true }))}
                     onChange={(e) => setNewEvent({ ...newEvent, dateLabel: e.target.value })}
                   />
+                  {officialTouched.dateLabel && officialErrors.dateLabel && (
+                    <p className="input-error-msg" role="alert">
+                      <AlertCircleIcon size={15} /> {officialErrors.dateLabel}
+                    </p>
+                  )}
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Lokasi</label>
+                  <label className="form-label" htmlFor="official-loc">Lokasi</label>
                   <input
+                    id="official-loc"
                     type="text"
-                    className="text-input"
+                    disabled={isAddingOfficial}
+                    className={`text-input ${officialTouched.location && officialErrors.location ? 'input-has-error' : ''}`}
                     value={newEvent.location}
+                    onBlur={() => setOfficialTouched((p) => ({ ...p, location: true }))}
                     onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
                   />
+                  {officialTouched.location && officialErrors.location && (
+                    <p className="input-error-msg" role="alert">
+                      <AlertCircleIcon size={15} /> {officialErrors.location}
+                    </p>
+                  )}
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Poin SKPI</label>
+                  <label className="form-label" htmlFor="official-skpi">Poin SKPI</label>
                   <input
+                    id="official-skpi"
                     type="number"
-                    className="text-input"
+                    disabled={isAddingOfficial}
+                    className={`text-input ${officialTouched.skpiPoints && officialErrors.skpiPoints ? 'input-has-error' : ''}`}
                     value={newEvent.skpiPoints}
+                    onBlur={() => setOfficialTouched((p) => ({ ...p, skpiPoints: true }))}
                     onChange={(e) => setNewEvent({ ...newEvent, skpiPoints: e.target.value })}
                   />
+                  {officialTouched.skpiPoints && officialErrors.skpiPoints && (
+                    <p className="input-error-msg" role="alert">
+                      <AlertCircleIcon size={15} /> {officialErrors.skpiPoints}
+                    </p>
+                  )}
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Kuota Kursi</label>
+                  <label className="form-label" htmlFor="official-quota">Kuota Kursi</label>
                   <input
+                    id="official-quota"
                     type="number"
-                    className="text-input"
+                    disabled={isAddingOfficial}
+                    className={`text-input ${officialTouched.quotaTotal && officialErrors.quotaTotal ? 'input-has-error' : ''}`}
                     value={newEvent.quotaTotal}
+                    onBlur={() => setOfficialTouched((p) => ({ ...p, quotaTotal: true }))}
                     onChange={(e) => setNewEvent({ ...newEvent, quotaTotal: e.target.value })}
                   />
+                  {officialTouched.quotaTotal && officialErrors.quotaTotal && (
+                    <p className="input-error-msg" role="alert">
+                      <AlertCircleIcon size={15} /> {officialErrors.quotaTotal}
+                    </p>
+                  )}
                 </div>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setAddModalOpen(false)}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={isAddingOfficial}
+                  onClick={() => setAddModalOpen(false)}
+                >
                   Batal
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Publikasikan Acara
+                <button type="submit" className="btn btn-primary" disabled={isAddingOfficial}>
+                  {isAddingOfficial && <span className="btn-spinner" aria-hidden="true" />}
+                  <span>{isAddingOfficial ? 'Mengirim...' : 'Publikasikan Acara'}</span>
                 </button>
               </div>
             </form>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { UserIcon, LockIcon, EyeIcon, GoogleIcon, CloseIcon } from '../../components/Icons'
+import { UserIcon, LockIcon, EyeIcon, GoogleIcon, CloseIcon, AlertCircleIcon } from '../../components/Icons'
 
 export default function LoginPage({ onLoginSuccess }) {
   const [identifier, setIdentifier] = useState('')
@@ -9,21 +9,35 @@ export default function LoginPage({ onLoginSuccess }) {
   const [touched, setTouched] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [passError, setPassError] = useState('')
+  const [submittingMode, setSubmittingMode] = useState('') // '' | 'credentials' | 'google'
   const [helpModal, setHelpModal] = useState(null) // 'forgot' | 'help' | null
   const [resetNbi, setResetNbi] = useState('')
+  const [resetError, setResetError] = useState('')
+  const [isResetting, setIsResetting] = useState(false)
   const [resetSent, setResetSent] = useState(false)
 
   const trimmed = identifier.trim()
   const isDigitsOnly = /^\d+$/.test(trimmed)
-  const isNbiInvalid = trimmed.length > 0 && isDigitsOnly && trimmed.length !== 10
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
   const isValidIdentifier = (isDigitsOnly && trimmed.length === 10) || isEmailValid
 
-  const showNbiError = !isNbiFocused && (touched || submitted) && isNbiInvalid
-  const showRequiredError = submitted && trimmed.length === 0
+  let identifierError = ''
+  if (trimmed.length === 0) {
+    if (submitted) {
+      identifierError = 'Masukkan NBI (10 digit) atau email mahasiswa Anda'
+    }
+  } else if (!isValidIdentifier && !isNbiFocused && (touched || submitted)) {
+    identifierError = isDigitsOnly
+      ? 'NBI harus terdiri dari 10 digit angka'
+      : 'Masukkan NBI (10 digit) atau format email yang valid (contoh: nama@untag-sby.ac.id)'
+  }
+
+  const showIdentifierError = Boolean(identifierError)
+  const isBusy = Boolean(submittingMode)
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    if (isBusy) return
     setSubmitted(true)
     setTouched(true)
     setIsNbiFocused(false)
@@ -33,13 +47,41 @@ export default function LoginPage({ onLoginSuccess }) {
       return
     }
     setPassError('')
-    onLoginSuccess()
+    setSubmittingMode('credentials')
+    window.setTimeout(() => {
+      setSubmittingMode('')
+      onLoginSuccess()
+    }, 450)
+  }
+
+  const handleGoogleLogin = () => {
+    if (isBusy) return
+    setSubmittingMode('google')
+    window.setTimeout(() => {
+      setSubmittingMode('')
+      onLoginSuccess()
+    }, 450)
   }
 
   const handleResetSubmit = (e) => {
     e.preventDefault()
-    if (!resetNbi.trim()) return
-    setResetSent(true)
+    if (isResetting) return
+    const cleanReset = resetNbi.trim()
+    if (!cleanReset) {
+      setResetError('Masukkan NBI (10 digit) atau email kampus Anda.')
+      return
+    }
+    if (!/^\d{10}$/.test(cleanReset) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanReset)) {
+      setResetError('Format tidak valid. Gunakan NBI 10 digit atau email kampus yang aktif.')
+      return
+    }
+    setResetError('')
+    setIsResetting(true)
+    window.setTimeout(() => {
+      setResetNbi(cleanReset)
+      setIsResetting(false)
+      setResetSent(true)
+    }, 450)
   }
 
   return (
@@ -68,15 +110,14 @@ export default function LoginPage({ onLoginSuccess }) {
               <label className="form-label" htmlFor="nbi-input">
                 NBI / Email Mahasiswa
               </label>
-              <div className={`input-wrap ${showNbiError || showRequiredError ? 'has-error' : ''}`}>
+              <div className={`input-wrap ${showIdentifierError ? 'has-error' : ''}`}>
                 <span
                   style={{
-                    color:
-                      showNbiError || showRequiredError
-                        ? 'var(--color-primary)'
-                        : isNbiFocused
-                        ? 'var(--color-focus)'
-                        : 'var(--color-text-muted)',
+                    color: showIdentifierError
+                      ? 'var(--color-primary)'
+                      : isNbiFocused
+                      ? 'var(--color-focus)'
+                      : 'var(--color-text-muted)',
                     display: 'flex',
                   }}
                 >
@@ -85,6 +126,7 @@ export default function LoginPage({ onLoginSuccess }) {
                 <input
                   id="nbi-input"
                   type="text"
+                  disabled={isBusy}
                   placeholder="Masukkan NBI atau email"
                   value={identifier}
                   onFocus={() => setIsNbiFocused(true)}
@@ -98,14 +140,9 @@ export default function LoginPage({ onLoginSuccess }) {
                   }}
                 />
               </div>
-              {showNbiError && (
+              {showIdentifierError && (
                 <p className="input-error-msg" role="alert">
-                  <span>▲</span> NBI harus terdiri dari 10 digit angka
-                </p>
-              )}
-              {showRequiredError && (
-                <p className="input-error-msg" role="alert">
-                  <span>▲</span> Masukkan NBI (10 digit) atau email mahasiswa Anda
+                  <AlertCircleIcon size={15} /> {identifierError}
                 </p>
               )}
             </div>
@@ -121,6 +158,7 @@ export default function LoginPage({ onLoginSuccess }) {
                 <input
                   id="pass-input"
                   type={showPass ? 'text' : 'password'}
+                  disabled={isBusy}
                   placeholder="Masukkan kata sandi"
                   value={password}
                   onChange={(e) => {
@@ -145,7 +183,7 @@ export default function LoginPage({ onLoginSuccess }) {
               </div>
               {passError && (
                 <p className="input-error-msg" role="alert">
-                  <span>▲</span> {passError}
+                  <AlertCircleIcon size={15} /> {passError}
                 </p>
               )}
             </div>
@@ -153,19 +191,30 @@ export default function LoginPage({ onLoginSuccess }) {
             <button
               type="submit"
               className="btn btn-primary btn-lg btn-block"
-              disabled={showNbiError}
+              disabled={showIdentifierError || isBusy}
               style={{ marginTop: 6, marginBottom: 12 }}
             >
-              Masuk
+              {submittingMode === 'credentials' && <span className="btn-spinner" aria-hidden="true" />}
+              <span>{submittingMode === 'credentials' ? 'Mengirim...' : 'Masuk'}</span>
             </button>
 
             <button
               type="button"
               className="btn btn-outline btn-lg btn-block"
-              onClick={onLoginSuccess}
+              disabled={isBusy}
+              onClick={handleGoogleLogin}
             >
-              <GoogleIcon size={18} />
-              Masuk dengan Akun Google
+              {submittingMode === 'google' ? (
+                <>
+                  <span className="btn-spinner" aria-hidden="true" />
+                  <span>Mengirim...</span>
+                </>
+              ) : (
+                <>
+                  <GoogleIcon size={18} />
+                  <span>Masuk dengan Akun Google</span>
+                </>
+              )}
             </button>
           </form>
 
@@ -184,6 +233,7 @@ export default function LoginPage({ onLoginSuccess }) {
               onClick={() => {
                 setResetSent(false)
                 setResetNbi('')
+                setResetError('')
                 setHelpModal('forgot')
               }}
             >
@@ -199,7 +249,6 @@ export default function LoginPage({ onLoginSuccess }) {
               Butuh bantuan?
             </button>
           </div>
-
         </div>
       </section>
 
@@ -218,24 +267,39 @@ export default function LoginPage({ onLoginSuccess }) {
                 Tautan pemulihan telah dikirim ke email kampus terdaftar untuk <strong>{resetNbi}</strong>.
               </div>
             ) : (
-              <form onSubmit={handleResetSubmit}>
+              <form onSubmit={handleResetSubmit} noValidate>
                 <div className="form-group">
-                  <label className="form-label">NBI atau Email Kampus</label>
+                  <label className="form-label" htmlFor="reset-nbi-input">NBI atau Email Kampus</label>
                   <input
+                    id="reset-nbi-input"
                     type="text"
-                    className="text-input"
-                    required
+                    className={`text-input ${resetError ? 'input-has-error' : ''}`}
+                    disabled={isResetting}
                     placeholder="Contoh: 1462400170"
                     value={resetNbi}
-                    onChange={(e) => setResetNbi(e.target.value)}
+                    onChange={(e) => {
+                      setResetNbi(e.target.value)
+                      if (resetError) setResetError('')
+                    }}
                   />
+                  {resetError && (
+                    <p className="input-error-msg" role="alert">
+                      <AlertCircleIcon size={15} /> {resetError}
+                    </p>
+                  )}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                  <button type="button" className="btn btn-secondary" onClick={() => setHelpModal(null)}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={isResetting}
+                    onClick={() => setHelpModal(null)}
+                  >
                     Batal
                   </button>
-                  <button type="submit" className="btn btn-primary">
-                    Kirim Tautan Reset
+                  <button type="submit" className="btn btn-primary" disabled={isResetting}>
+                    {isResetting && <span className="btn-spinner" aria-hidden="true" />}
+                    <span>{isResetting ? 'Mengirim...' : 'Kirim Tautan Reset'}</span>
                   </button>
                 </div>
               </form>

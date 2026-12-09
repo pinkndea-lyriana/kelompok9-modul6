@@ -1,12 +1,81 @@
 export const SIM_UNTAG_URL = 'https://point.untag-sby.ac.id/'
 
+export const FAKULTAS_PRODI_MAP = {
+  'Fakultas Ilmu Sosial dan Ilmu Politik (FISIP)': [
+    'Administrasi Negara',
+    'Administrasi Bisnis',
+    'Ilmu Komunikasi',
+    'Magister Ilmu Administrasi Publik',
+    'Magister Ilmu Komunikasi',
+  ],
+  'Fakultas Ekonomi dan Bisnis (FEB)': [
+    'Manajemen',
+    'Akuntansi',
+    'Ekonomi Pembangunan',
+    'Magister Manajemen',
+  ],
+  'Fakultas Hukum (FH)': [
+    'Ilmu Hukum',
+    'Magister Ilmu Hukum',
+  ],
+  'Fakultas Teknik (FT)': [
+    'Teknik Industri',
+    'Arsitektur',
+    'Teknik Mesin',
+    'Teknik Sipil',
+    'Magister Teknik Sipil',
+    'Magister Arsitektur',
+    'Profesi Insinyur',
+  ],
+  'Fakultas Psikologi (FPsi)': [
+    'Psikologi',
+    'Magister Psikologi',
+    'Profesi Psikologi',
+  ],
+  'Fakultas Ilmu Budaya (FIB)': [
+    'Sastra Inggris',
+    'Sastra Jepang',
+  ],
+  'Fakultas Vokasi (FV)': [
+    'Teknologi Rekayasa Otomasi',
+    'Teknologi Rekayasa Manufaktur',
+    'Agroindustri',
+    'Teknologi Listrik',
+    'Teknologi Manufaktur',
+  ],
+  'Fakultas Kedokteran (FK)': [
+    'Kedokteran',
+    'Profesi Dokter',
+  ],
+  'Fakultas Teknologi Elektro dan Informatika Cerdas (FTEIC)': [
+    'Teknik Informatika',
+    'Sistem dan Teknologi Informasi (SISTEKIN)',
+    'Teknik Elektro',
+    'Artificial Intelligence',
+  ],
+}
+
+export const FAKULTAS_OPTIONS = Object.keys(FAKULTAS_PRODI_MAP)
+
+export const PRODI_OPTIONS = Object.values(FAKULTAS_PRODI_MAP).flat()
+
+export function getFakultasByProdi(prodi) {
+  if (!prodi) return ''
+  for (const [fakultas, prodiList] of Object.entries(FAKULTAS_PRODI_MAP)) {
+    if (prodiList.includes(prodi)) {
+      return fakultas
+    }
+  }
+  return ''
+}
+
 export const CURRENT_STUDENT = {
   name: 'Evania Junia Amanda',
   shortName: 'Evania J.',
   initials: 'EJ',
   nbi: '1462400170',
-  prodi: 'S1 Teknik Informatika - FTEIC',
-  fakultas: 'Fakultas Teknik Elektro dan Informatika Cerdas',
+  fakultas: 'Fakultas Teknologi Elektro dan Informatika Cerdas (FTEIC)',
+  prodi: 'Teknik Informatika',
   semester: 'Semester 5',
   email: 'evania.mhs@untag-sby.ac.id',
   phone: '0812-3456-7890',

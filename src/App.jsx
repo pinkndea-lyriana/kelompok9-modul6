@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
   CURRENT_STUDENT,
   INITIAL_EVENTS,
@@ -10,10 +10,20 @@ import {
   INITIAL_PARTICIPANTS,
   INITIAL_SCAN_LOGS,
 } from './data/mockData'
+import {
+  STORAGE_KEYS,
+  loadFromStorage,
+  saveToStorage,
+  clearAllAppStorage,
+  fetchEventsAsync,
+  postRegistrationAsync,
+  postHimaEventAsync,
+} from './services/eventService'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import QRModal from './components/QRModal'
 import TicketPrintModal from './components/TicketPrintModal'
+import ToastContainer from './components/ToastContainer'
 import LoginPage from './pages/mahasiswa/LoginPage'
 import BerandaPage from './pages/mahasiswa/BerandaPage'
 import KatalogPage from './pages/mahasiswa/KatalogPage'
@@ -55,24 +65,46 @@ export default function App() {
   const [page, setPage] = useState(() =>
     isPengelolaRoute() ? 'pengelola-login' : 'login'
   )
-  const [student, setStudent] = useState(CURRENT_STUDENT)
-  const [events, setEvents] = useState(INITIAL_EVENTS)
-  const [savedIds, setSavedIds] = useState(['evt-figma-2026', 'evt-lkti-2026'])
-  const [upcomingTickets, setUpcomingTickets] = useState(INITIAL_UPCOMING_TICKETS)
-  const [completedTickets, setCompletedTickets] = useState(INITIAL_COMPLETED_TICKETS)
+  const [student, setStudent] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.student, CURRENT_STUDENT)
+  )
+  const [events, setEvents] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.events, INITIAL_EVENTS)
+  )
+  const [isLoadingEvents, setIsLoadingEvents] = useState(true)
+  const [eventsError, setEventsError] = useState('')
+
+  const [savedIds, setSavedIds] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.savedIds, ['evt-figma-2026', 'evt-lkti-2026'])
+  )
+  const [upcomingTickets, setUpcomingTickets] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.upcomingTickets, INITIAL_UPCOMING_TICKETS)
+  )
+  const [completedTickets, setCompletedTickets] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.completedTickets, INITIAL_COMPLETED_TICKETS)
+  )
   const [selectedEventId, setSelectedEventId] = useState('evt-ai-2026')
   const [qrTicket, setQrTicket] = useState(null)
   const [printTicket, setPrintTicket] = useState(null)
   const [globalSearch, setGlobalSearch] = useState('')
   const [catalogMonth, setCatalogMonth] = useState('November 2026')
+  const [toasts, setToasts] = useState([])
 
   // Portal Pengelola states
   const [orgs, setOrgs] = useState(INITIAL_ORGS)
   const [users, setUsers] = useState(INITIAL_USERS)
-  const [auditLogs, setAuditLogs] = useState(INITIAL_AUDIT_LOGS)
-  const [participants, setParticipants] = useState(INITIAL_PARTICIPANTS)
-  const [scanLogs, setScanLogs] = useState(INITIAL_SCAN_LOGS)
-  const [checkedInCount, setCheckedInCount] = useState(64)
+  const [auditLogs, setAuditLogs] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.auditLogs, INITIAL_AUDIT_LOGS)
+  )
+  const [participants, setParticipants] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.participants, INITIAL_PARTICIPANTS)
+  )
+  const [scanLogs, setScanLogs] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.scanLogs, INITIAL_SCAN_LOGS)
+  )
+  const [checkedInCount, setCheckedInCount] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.checkedInCount, 64)
+  )
   const [aiDriveLink, setAiDriveLink] = useState('https://drive.google.com/drive/folders/untag-ai-2026')
   const [lastScanResult, setLastScanResult] = useState({
     ok: true,
@@ -83,6 +115,67 @@ export default function App() {
     ticketCode: '#UNTAG-2026-0891',
     time: '08.45 WIB',
   })
+
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id))
+  }, [])
+
+  const addToast = useCallback((message, tone = 'success', title = '') => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    setToasts((prev) => [...prev.slice(-2), { id, message, tone, title }])
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id))
+    }, 3600)
+  }, [])
+
+  const loadEvents = useCallback(async ({ simulateError = false } = {}) => {
+    setIsLoadingEvents(true)
+    setEventsError('')
+    try {
+      const data = await fetchEventsAsync({ simulateError })
+      setEvents(data)
+    } catch (err) {
+      setEventsError(
+        err?.message || 'Terjadi kendala saat memuat data kegiatan. Silakan periksa koneksi Anda.'
+      )
+    } finally {
+      setIsLoadingEvents(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    loadEvents({ simulateError: params.get('error') === '1' })
+  }, [loadEvents])
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.events, events)
+  }, [events])
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.savedIds, savedIds)
+  }, [savedIds])
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.upcomingTickets, upcomingTickets)
+  }, [upcomingTickets])
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.student, student)
+  }, [student])
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.auditLogs, auditLogs)
+  }, [auditLogs])
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.participants, participants)
+  }, [participants])
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.scanLogs, scanLogs)
+    saveToStorage(STORAGE_KEYS.checkedInCount, checkedInCount)
+  }, [scanLogs, checkedInCount])
 
   useEffect(() => {
     const syncRoute = () => {
@@ -107,8 +200,13 @@ export default function App() {
   }
 
   const toggleSave = (eventId) => {
+    const already = savedIds.includes(eventId)
     setSavedIds((prev) =>
-      prev.includes(eventId) ? prev.filter((id) => id !== eventId) : [...prev, eventId]
+      already ? prev.filter((id) => id !== eventId) : [...prev, eventId]
+    )
+    addToast(
+      already ? 'Kegiatan dihapus dari daftar Favorit.' : 'Kegiatan disimpan ke daftar Favorit.',
+      'info'
     )
   }
 
@@ -122,9 +220,12 @@ export default function App() {
     navigate('pendaftaran')
   }
 
-  const completeRegistration = (event) => {
+  const completeRegistration = async (event, participantForm) => {
     const existing = upcomingTickets.find((t) => t.eventId === event.id)
-    if (existing) return existing
+    if (existing) {
+      addToast('Anda sudah terdaftar pada kegiatan ini.', 'info')
+      return existing
+    }
 
     const ticketCode =
       event.id === 'evt-ai-2026'
@@ -144,6 +245,13 @@ export default function App() {
       statusTone: 'blue',
     }
 
+    await postRegistrationAsync({
+      ticketCode,
+      eventId: event.id,
+      eventTitle: event.title,
+      participant: participantForm || student,
+    })
+
     setUpcomingTickets((prev) => [newTicket, ...prev])
     setEvents((prev) =>
       prev.map((ev) =>
@@ -152,9 +260,24 @@ export default function App() {
           : ev
       )
     )
+    addToast('Pendaftaran berhasil! E-Tiket QR telah diterbitkan.', 'success')
     return newTicket
   }
 
+  const handleResetDemoData = () => {
+    clearAllAppStorage()
+    setStudent(CURRENT_STUDENT)
+    setEvents(INITIAL_EVENTS)
+    setSavedIds(['evt-figma-2026', 'evt-lkti-2026'])
+    setUpcomingTickets(INITIAL_UPCOMING_TICKETS)
+    setCompletedTickets(INITIAL_COMPLETED_TICKETS)
+    setAuditLogs(INITIAL_AUDIT_LOGS)
+    setParticipants(INITIAL_PARTICIPANTS)
+    setScanLogs(INITIAL_SCAN_LOGS)
+    setCheckedInCount(64)
+    loadEvents()
+    addToast('Data simulasi berhasil diatur ulang ke kondisi awal.', 'info')
+  }
 
   // Admin actions
   const approveEvent = (eventId) => {
@@ -179,6 +302,7 @@ export default function App() {
         },
         ...prev,
       ])
+      addToast(`Acara "${target.shortTitle}" disetujui & dipublikasikan.`, 'success')
     }
   }
 
@@ -206,6 +330,7 @@ export default function App() {
         },
         ...prev,
       ])
+      addToast(`Pengajuan "${target.shortTitle}" ditolak.`, 'info')
     }
   }
 
@@ -213,23 +338,23 @@ export default function App() {
     const id = `evt-pka-${Date.now().toString().slice(-4)}`
     const created = {
       id,
-      title: data.title,
-      shortTitle: data.title,
-      fullCardTitle: data.title,
+      title: data.title.trim(),
+      shortTitle: data.title.trim(),
+      fullCardTitle: data.title.trim(),
       organizer: data.organizer,
       organizerShort: data.organizer,
       category: 'Seminar',
       categoryLabel: 'Seminar Nasional',
       mode: 'Seminar Luring (Tatap Muka)',
-      dateLabel: data.dateLabel,
-      shortDate: data.dateLabel,
+      dateLabel: data.dateLabel.trim(),
+      shortDate: data.dateLabel.trim(),
       timeLabel: '09.00–12.00 WIB',
       month: 'Desember 2026',
       deadlineLabel: '10 Des 2026 • 23.59 WIB',
       deadlineShort: '10 Des 2026 (23.59 WIB)',
       deadlineCompact: '10 Des 2026',
       deadlineOrder: 10,
-      location: data.location,
+      location: data.location.trim(),
       skpiPoints: Number(data.skpiPoints) || 15,
       skpiField: 'Penalaran',
       isSkpi: Number(data.skpiPoints) > 0,
@@ -246,6 +371,7 @@ export default function App() {
       terms: ['Terbuka untuk seluruh mahasiswa aktif UNTAG Surabaya (wajib NBI 10 digit).'],
     }
     setEvents((prev) => [created, ...prev])
+    addToast('Kegiatan resmi PKA berhasil dipublikasikan.', 'success')
   }
 
   const updateUserRole = (userId, nextRole, nextOrg) => {
@@ -270,18 +396,20 @@ export default function App() {
         },
         ...prev,
       ])
+      addToast(`Role ${target.name} diperbarui menjadi ${nextRole}.`, 'success')
     }
   }
 
   const addOrg = ({ code, name }) => {
     setOrgs((prev) => [
       ...prev,
-      { id: `org-${Date.now()}`, code, name, activeEvents: 0, managers: 1, status: 'Aktif' },
+      { id: `org-${Date.now()}`, code: code.trim(), name: name.trim(), activeEvents: 0, managers: 1, status: 'Aktif' },
     ])
+    addToast(`Organisasi ${name.trim()} berhasil ditambahkan.`, 'success')
   }
 
   // Organizer actions
-  const submitHimaEvent = (form) => {
+  const submitHimaEvent = async (form) => {
     const id = `evt-hima-${Date.now().toString().slice(-4)}`
     const [datePart, locPart] = (form.scheduleLocation || 'Sabtu, 5 Des 2026 • Gedung Q Lt. 3').split('•')
     const created = {
@@ -320,7 +448,9 @@ export default function App() {
       description: 'Pengajuan kegiatan baru dari HIMA Teknik Informatika.',
       terms: ['Terbuka untuk seluruh mahasiswa aktif UNTAG Surabaya (wajib NBI 10 digit).'],
     }
+    await postHimaEventAsync(created)
     setEvents((prev) => [created, ...prev])
+    addToast('Pengajuan acara dikirim ke antrean verifikasi Admin PKA.', 'success')
   }
 
   const manualParticipantStatus = (ticketCode, newStatus, reason) => {
@@ -338,10 +468,12 @@ export default function App() {
       )
     )
     if (newStatus.startsWith('Hadir')) setCheckedInCount((c) => c + 1)
+    addToast(`Status tiket ${ticketCode} diperbarui menjadi ${newStatus}.`, 'success')
   }
 
   const verifyTicketScan = (rawCode) => {
-    const normalized = rawCode.startsWith('#') ? rawCode.toUpperCase() : `#${rawCode.toUpperCase()}`
+    const cleanCode = rawCode.trim()
+    const normalized = cleanCode.startsWith('#') ? cleanCode.toUpperCase() : `#${cleanCode.toUpperCase()}`
     const person = participants.find((p) => p.ticketCode.toUpperCase() === normalized)
 
     if (!person) {
@@ -363,6 +495,7 @@ export default function App() {
         },
         ...prev,
       ])
+      addToast(`Kode ${normalized} tidak ditemukan dalam daftar peserta.`, 'error')
       return
     }
 
@@ -385,6 +518,7 @@ export default function App() {
         },
         ...prev,
       ])
+      addToast('Pemindaian ditolak: tiket sudah pernah digunakan.', 'error')
       return
     }
 
@@ -420,11 +554,15 @@ export default function App() {
       },
       ...prev,
     ])
+    addToast(`Check-in berhasil: ${person.name} (${person.ticketCode}).`, 'success')
   }
 
-  const selectedEvent = events.find((e) => e.id === selectedEventId) || events[1]
+  const selectedEvent = events.find((e) => e.id === selectedEventId) || events[1] || events[0]
   const completedPoints = completedTickets.reduce((s, t) => s + t.skpiPoints, 0)
   const pendingAdminCount = events.filter((e) => e.status === 'Menunggu').length
+  const registeredIds = [
+    ...new Set([...upcomingTickets, ...completedTickets].map((t) => t.eventId)),
+  ]
 
   const isAuthPage = page === 'login' || page === 'pengelola-login'
   const isRegistrationStep = page === 'pendaftaran'
@@ -452,21 +590,34 @@ export default function App() {
       <main className="app-main">
         {page === 'login' && (
           <LoginPage
-            onLoginSuccess={() => navigate('beranda')}
+            onLoginSuccess={() => {
+              navigate('beranda')
+              addToast(`Selamat datang kembali, ${student.shortName}!`, 'success')
+            }}
           />
         )}
 
         {page === 'pengelola-login' && (
           <PengelolaLoginPage
-            onLoginAdmin={() => navigate('admin-dashboard')}
-            onLoginOrganizer={() => navigate('org-kelola')}
+            onLoginAdmin={() => {
+              navigate('admin-dashboard')
+              addToast('Masuk sebagai Administrator PKA.', 'success')
+            }}
+            onLoginOrganizer={() => {
+              navigate('org-kelola')
+              addToast('Masuk sebagai Pengurus HIMA Teknik Informatika.', 'success')
+            }}
           />
         )}
 
         {page === 'beranda' && (
           <BerandaPage
             events={events}
+            isLoadingEvents={isLoadingEvents}
+            eventsError={eventsError}
+            onRetryLoad={() => loadEvents()}
             savedIds={savedIds}
+            registeredIds={registeredIds}
             onToggleSave={toggleSave}
             onViewDetail={viewDetail}
             onSearchToCatalog={(kw, m) => {
@@ -483,7 +634,11 @@ export default function App() {
         {page === 'katalog' && (
           <KatalogPage
             events={events}
+            isLoadingEvents={isLoadingEvents}
+            eventsError={eventsError}
+            onRetryLoad={() => loadEvents()}
             savedIds={savedIds}
+            registeredIds={registeredIds}
             onToggleSave={toggleSave}
             onViewDetail={viewDetail}
             globalSearch={globalSearch}
@@ -492,11 +647,11 @@ export default function App() {
           />
         )}
 
-        {page === 'detail' && (
+        {page === 'detail' && selectedEvent && (
           <DetailAcaraPage
             event={selectedEvent}
             isSaved={savedIds.includes(selectedEvent.id)}
-            isRegistered={upcomingTickets.some((t) => t.eventId === selectedEvent.id)}
+            isRegistered={registeredIds.includes(selectedEvent.id)}
             onToggleSave={toggleSave}
             onBack={() => navigate('katalog')}
             onStartRegister={startRegister}
@@ -504,7 +659,7 @@ export default function App() {
           />
         )}
 
-        {page === 'pendaftaran' && (
+        {page === 'pendaftaran' && selectedEvent && (
           <PendaftaranPage
             event={selectedEvent}
             student={student}
@@ -521,6 +676,7 @@ export default function App() {
             upcomingTickets={upcomingTickets}
             completedTickets={completedTickets}
             savedEvents={events.filter((e) => savedIds.includes(e.id))}
+            registeredIds={registeredIds}
             student={student}
             onOpenQR={(t) => setQrTicket(t)}
             onViewDetail={viewDetail}
@@ -534,7 +690,11 @@ export default function App() {
             completedTickets={completedTickets}
             upcomingTickets={upcomingTickets}
             savedCount={savedIds.length}
-            onUpdateStudent={(patch) => setStudent((prev) => ({ ...prev, ...patch }))}
+            onUpdateStudent={(patch) => {
+              setStudent((prev) => ({ ...prev, ...patch }))
+              addToast('Perubahan profil & preferensi berhasil disimpan.', 'success')
+            }}
+            onResetDemoData={handleResetDemoData}
             onNavigate={navigate}
             onLogout={() => navigate('login')}
           />
@@ -560,6 +720,7 @@ export default function App() {
                   e.status,
                 ]),
               ])
+              addToast('Rekap CSV kegiatan berhasil diunduh.', 'info')
             }}
             onNavigate={navigate}
           />
@@ -584,6 +745,7 @@ export default function App() {
                 ['Waktu', 'Aktor', 'Role', 'Aksi', 'Target', 'Keterangan'],
                 ...auditLogs.map((l) => [l.time, l.actor, l.actorRole, l.action, l.target, l.detail]),
               ])
+              addToast('Audit log CSV berhasil diunduh.', 'info')
             }}
           />
         )}
@@ -593,7 +755,10 @@ export default function App() {
             events={events}
             checkedInCount={checkedInCount}
             onSubmitNewEvent={submitHimaEvent}
-            onSaveDraft={() => {}}
+            onSaveDraft={(draft) => {
+              saveToStorage(STORAGE_KEYS.draftEvent, draft)
+              addToast('Draft pengajuan acara tersimpan di perangkat.', 'info')
+            }}
             onNavigate={navigate}
           />
         )}
@@ -602,13 +767,17 @@ export default function App() {
           <OrgPesertaPage
             participants={participants}
             driveLink={aiDriveLink}
-            onSaveDriveLink={(url) => setAiDriveLink(url)}
+            onSaveDriveLink={(url) => {
+              setAiDriveLink(url)
+              addToast('Tautan Drive E-Sertifikat berhasil diperbarui.', 'success')
+            }}
             onManualStatusChange={manualParticipantStatus}
             onExportCsv={() => {
               downloadCsvFile('peserta-seminar-ai-untag.csv', [
                 ['Nama', 'Email', 'NBI', 'Kode Tiket', 'Status', 'Waktu Check-in'],
                 ...participants.map((p) => [p.name, p.email, p.nbi, p.ticketCode, p.status, p.checkInTime]),
               ])
+              addToast('Daftar peserta CSV berhasil diunduh.', 'info')
             }}
             onNavigate={navigate}
           />
@@ -645,6 +814,7 @@ export default function App() {
         onClose={() => setPrintTicket(null)}
       />
 
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   )
 }

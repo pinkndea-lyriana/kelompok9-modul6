@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { SearchIcon, CloseIcon } from '../../components/Icons'
+import { SearchIcon, CloseIcon, AlertCircleIcon } from '../../components/Icons'
 
 export default function OrgPesertaPage({
   participants,
@@ -13,9 +13,13 @@ export default function OrgPesertaPage({
   const [statusTab, setStatusTab] = useState('Semua')
   const [linkModal, setLinkModal] = useState(false)
   const [tempLink, setTempLink] = useState(driveLink)
+  const [linkError, setLinkError] = useState('')
+  const [isSavingLink, setIsSavingLink] = useState(false)
   const [manualTarget, setManualTarget] = useState(null)
   const [manualStatus, setManualStatus] = useState('Hadir (Manual)')
   const [manualReason, setManualReason] = useState('')
+  const [manualError, setManualError] = useState('')
+  const [isSavingManual, setIsSavingManual] = useState(false)
   const [historyTarget, setHistoryTarget] = useState(null)
 
   const filtered = useMemo(() => {
@@ -29,12 +33,48 @@ export default function OrgPesertaPage({
     })
   }, [participants, statusTab, search])
 
+  const submitLink = (e) => {
+    e.preventDefault()
+    if (isSavingLink) return
+    const cleanUrl = tempLink.trim()
+    if (!cleanUrl) {
+      setLinkError('URL folder Google Drive E-Sertifikat wajib diisi.')
+      return
+    }
+    if (!/^https?:\/\//i.test(cleanUrl)) {
+      setLinkError('Tautan Google Drive harus diawali http:// atau https://')
+      return
+    }
+    setLinkError('')
+    setIsSavingLink(true)
+    window.setTimeout(() => {
+      setTempLink(cleanUrl)
+      onSaveDriveLink(cleanUrl)
+      setIsSavingLink(false)
+      setLinkModal(false)
+    }, 450)
+  }
+
   const submitManual = (e) => {
     e.preventDefault()
-    if (!manualTarget || !manualReason.trim()) return
-    onManualStatusChange(manualTarget.ticketCode, manualStatus, manualReason.trim())
-    setManualTarget(null)
-    setManualReason('')
+    if (!manualTarget || isSavingManual) return
+    const cleanReason = manualReason.trim()
+    if (!cleanReason) {
+      setManualError('Alasan perubahan status wajib diisi untuk catatan audit.')
+      return
+    }
+    if (cleanReason.length < 5) {
+      setManualError('Alasan perubahan minimal terdiri dari 5 karakter.')
+      return
+    }
+    setManualError('')
+    setIsSavingManual(true)
+    window.setTimeout(() => {
+      onManualStatusChange(manualTarget.ticketCode, manualStatus, cleanReason)
+      setIsSavingManual(false)
+      setManualTarget(null)
+      setManualReason('')
+    }, 450)
   }
 
   return (
@@ -70,7 +110,15 @@ export default function OrgPesertaPage({
           </p>
         </div>
         <div className="header-actions">
-          <button type="button" className="btn btn-outline" onClick={() => setLinkModal(true)}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => {
+              setTempLink(driveLink)
+              setLinkError('')
+              setLinkModal(true)
+            }}
+          >
             Link Sertifikat
           </button>
           <button type="button" className="btn btn-outline" onClick={onExportCsv}>
@@ -171,7 +219,11 @@ export default function OrgPesertaPage({
                       <button
                         type="button"
                         className="btn btn-success btn-sm"
-                        onClick={() => setManualTarget(p)}
+                        onClick={() => {
+                          setManualError('')
+                          setManualReason('')
+                          setManualTarget(p)
+                        }}
                       >
                         Ubah Manual
                       </button>
@@ -193,38 +245,47 @@ export default function OrgPesertaPage({
       </div>
 
       {linkModal && (
-        <div className="modal-overlay" onClick={() => setLinkModal(false)} role="dialog" aria-modal="true">
+        <div className="modal-overlay" onClick={() => !isSavingLink && setLinkModal(false)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setLinkModal(false)}>
+            <button type="button" className="modal-close" disabled={isSavingLink} onClick={() => setLinkModal(false)}>
               <CloseIcon size={18} />
             </button>
             <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>Tautkan Drive E-Sertifikat</h2>
             <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Tautan folder Google Drive ini akan otomatis muncul pada tombol Akses E-Sertifikat di portal mahasiswa.
             </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                onSaveDriveLink(tempLink)
-                setLinkModal(false)
-              }}
-            >
+            <form onSubmit={submitLink} noValidate>
               <div className="form-group">
-                <label className="form-label">URL Folder Google Drive</label>
+                <label className="form-label" htmlFor="drive-link-input">URL Folder Google Drive</label>
                 <input
+                  id="drive-link-input"
                   type="url"
-                  className="text-input"
-                  required
+                  disabled={isSavingLink}
+                  className={`text-input ${linkError ? 'input-has-error' : ''}`}
                   value={tempLink}
-                  onChange={(e) => setTempLink(e.target.value)}
+                  onChange={(e) => {
+                    setTempLink(e.target.value)
+                    if (linkError) setLinkError('')
+                  }}
                 />
+                {linkError && (
+                  <p className="input-error-msg" role="alert">
+                    <AlertCircleIcon size={15} /> {linkError}
+                  </p>
+                )}
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setLinkModal(false)}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={isSavingLink}
+                  onClick={() => setLinkModal(false)}
+                >
                   Batal
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Simpan Tautan
+                <button type="submit" className="btn btn-primary" disabled={isSavingLink}>
+                  {isSavingLink && <span className="btn-spinner" aria-hidden="true" />}
+                  <span>{isSavingLink ? 'Mengirim...' : 'Simpan Tautan'}</span>
                 </button>
               </div>
             </form>
@@ -233,20 +294,21 @@ export default function OrgPesertaPage({
       )}
 
       {manualTarget && (
-        <div className="modal-overlay" onClick={() => setManualTarget(null)} role="dialog" aria-modal="true">
+        <div className="modal-overlay" onClick={() => !isSavingManual && setManualTarget(null)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setManualTarget(null)}>
+            <button type="button" className="modal-close" disabled={isSavingManual} onClick={() => setManualTarget(null)}>
               <CloseIcon size={18} />
             </button>
             <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>Ubah Status Kehadiran Manual</h2>
             <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               {manualTarget.name} ({manualTarget.ticketCode})
             </p>
-            <form onSubmit={submitManual}>
+            <form onSubmit={submitManual} noValidate>
               <div className="form-group">
                 <label className="form-label">Status Baru</label>
                 <select
                   className="select-input"
+                  disabled={isSavingManual}
                   value={manualStatus}
                   onChange={(e) => setManualStatus(e.target.value)}
                 >
@@ -255,22 +317,37 @@ export default function OrgPesertaPage({
                 </select>
               </div>
               <div className="form-group">
-                <label className="form-label">Alasan Perubahan (Wajib untuk Audit)</label>
+                <label className="form-label" htmlFor="manual-reason-input">Alasan Perubahan (Wajib untuk Audit)</label>
                 <textarea
-                  className="textarea-input"
+                  id="manual-reason-input"
+                  className={`textarea-input ${manualError ? 'input-has-error' : ''}`}
                   rows={3}
-                  required
+                  disabled={isSavingManual}
                   placeholder="Contoh: Kamera QR terkendala, diverifikasi KTM fisik"
                   value={manualReason}
-                  onChange={(e) => setManualReason(e.target.value)}
+                  onChange={(e) => {
+                    setManualReason(e.target.value)
+                    if (manualError) setManualError('')
+                  }}
                 />
+                {manualError && (
+                  <p className="input-error-msg" role="alert">
+                    <AlertCircleIcon size={15} /> {manualError}
+                  </p>
+                )}
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setManualTarget(null)}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={isSavingManual}
+                  onClick={() => setManualTarget(null)}
+                >
                   Batal
                 </button>
-                <button type="submit" className="btn btn-success">
-                  Simpan Perubahan
+                <button type="submit" className="btn btn-success" disabled={isSavingManual}>
+                  {isSavingManual && <span className="btn-spinner" aria-hidden="true" />}
+                  <span>{isSavingManual ? 'Mengirim...' : 'Simpan Perubahan'}</span>
                 </button>
               </div>
             </form>

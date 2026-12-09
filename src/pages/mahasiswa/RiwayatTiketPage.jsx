@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
-import { CloseIcon } from '../../components/Icons'
+import { CloseIcon, ArrowUpRightIcon, CheckIcon } from '../../components/Icons'
 import { SIM_UNTAG_URL } from '../../data/mockData'
 
 export default function RiwayatTiketPage({
   upcomingTickets,
   completedTickets,
   savedEvents,
+  registeredIds = [],
   student,
   onOpenQR,
   onViewDetail,
@@ -66,7 +67,8 @@ export default function RiwayatTiketPage({
             rel="noopener noreferrer"
             className="btn btn-primary btn-lg"
           >
-            Lapor ke Portal SIMPOINT ↗
+            <span>Lapor ke Portal SIMPOINT</span>
+            <ArrowUpRightIcon size={15} />
           </a>
           <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)', marginTop: 8 }}>
             Unggah E-Sertifikat resmi untuk validasi poin
@@ -172,9 +174,16 @@ export default function RiwayatTiketPage({
                 <div>
                   <div className="event-badges" style={{ marginBottom: 8 }}>
                     <span className="badge badge-green">{ev.skpiPoints} Poin SKPI</span>
-                    <span className="badge badge-amber">
-                      Sisa {Math.max(0, ev.quotaTotal - ev.quotaFilled)} Kursi
-                    </span>
+                    {registeredIds.includes(ev.id) ? (
+                      <span className="badge badge-registered">
+                        <CheckIcon size={12} />
+                        <span>Sudah Terdaftar</span>
+                      </span>
+                    ) : (
+                      <span className="badge badge-amber">
+                        Sisa {Math.max(0, ev.quotaTotal - ev.quotaFilled)} Kursi
+                      </span>
+                    )}
                   </div>
                   <h3 style={{ margin: '0 0 6px', fontSize: 16.5, fontWeight: 700 }}>{ev.title}</h3>
                   <p style={{ margin: 0, fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
@@ -284,7 +293,8 @@ export default function RiwayatTiketPage({
                 className="btn btn-primary"
                 onClick={() => setCertModal(null)}
               >
-                Buka Google Drive ↗
+                <span>Buka Google Drive</span>
+                <ArrowUpRightIcon size={14} />
               </a>
             </div>
           </div>
