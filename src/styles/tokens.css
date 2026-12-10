@@ -30,7 +30,7 @@
   --badge-gray-text: #374151;
 
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Spacing System */
   --page-max-width: 1440px;
@@ -55,4 +55,52 @@
   --shadow-sm: 0 2px 8px rgba(17, 24, 39, 0.06);
   --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.08);
   --shadow-modal: 0 20px 50px rgba(17, 24, 39, 0.22);
+
+  /* Tambahan hasil Audit Token: nilai yang sebelumnya ditulis langsung di komponen */
+  --color-on-primary: #ffffff;
+  --color-surface-faint: #fafafa;
+  --color-surface-alt: #f9fafb;
+  --color-text-disabled: #9ca3af;
+  --color-dark: #111827;
+
+  --color-primary-faint: #fffafa;
+  --color-primary-faint-2: #fff5f5;
+  --color-primary-border-soft: #f3d1d1;
+  --color-primary-ring: rgba(180, 0, 0, 0.12);
+
+  --color-success: #15803d;
+  --color-success-hover: #166534;
+  --color-success-soft: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-success-border-strong: #86efac;
+  --color-success-border-hover: #4ade80;
+
+  --color-registered-bg: #ecfdf5;
+  --color-registered-bg-glass: rgba(236, 253, 245, 0.96);
+  --color-registered-text: #047857;
+  --color-registered-border: #a7f3d0;
+  --color-registered-border-strong: #6ee7b7;
+
+  --color-info-soft: #eff6ff;
+  --color-info-border: #bfdbfe;
+
+  --color-danger-strong: #991b1b;
+  --color-danger-tint: rgba(185, 28, 28, 0.1);
+  --color-danger-dot: #ef4444;
+
+  --color-overlay: rgba(17, 24, 39, 0.45);
+  --color-overlay-strong: rgba(17, 24, 39, 0.56);
+
+  --color-white-10: rgba(255, 255, 255, 0.1);
+  --color-white-35: rgba(255, 255, 255, 0.35);
+  --color-white-40: rgba(255, 255, 255, 0.4);
+  --color-white-75: rgba(255, 255, 255, 0.75);
+  --color-white-85: rgba(255, 255, 255, 0.85);
+  --color-white-90: rgba(255, 255, 255, 0.9);
+
+  /* Elevation tambahan */
+  --shadow-card-hover: 0 8px 24px rgba(17, 24, 39, 0.08), 0 1px 3px rgba(17, 24, 39, 0.04);
+  --shadow-registered: 0 2px 8px rgba(4, 120, 87, 0.14);
+  --shadow-pop-sm: 0 1px 4px rgba(0, 0, 0, 0.14);
+  --shadow-scan-line: 0 0 12px var(--color-danger-dot);
 }

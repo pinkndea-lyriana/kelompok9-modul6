@@ -74,7 +74,13 @@ export default function Navbar({
             </button>
 
             <button type="button" className="brand-btn" onClick={() => handleNav(homeTarget)}>
-              <img src="/logo-untag.png" alt="Logo UNTAG Surabaya" />
+              <img
+                src="/logo-untag-72.webp"
+                alt="Logo UNTAG Surabaya"
+                width="34"
+                height="34"
+                decoding="async"
+              />
               <span>
                 <span className="brand-accent">UNTAG</span> Event Hub
               </span>
@@ -112,6 +118,7 @@ export default function Navbar({
                   <SearchIcon size={15} />
                   <input
                     type="text"
+                    aria-label="Cari kegiatan"
                     placeholder="Cari Kegiatan..."
                     value={globalSearch}
                     onChange={(e) => onGlobalSearch && onGlobalSearch(e.target.value)}
@@ -173,6 +180,7 @@ export default function Navbar({
                 type="text"
                 placeholder="Cari seminar, workshop, lomba..."
                 autoFocus
+                aria-label="Cari seminar, workshop, atau lomba"
                 value={globalSearch}
                 onChange={(e) => onGlobalSearch && onGlobalSearch(e.target.value)}
               />
@@ -189,7 +197,15 @@ export default function Navbar({
           <aside className="mobile-drawer" onClick={(e) => e.stopPropagation()} aria-label="Menu Mobile">
             <div className="drawer-header">
               <div className="brand-btn" style={{ fontSize: 15 }}>
-                <img src="/logo-untag.png" alt="Logo UNTAG" style={{ width: 28, height: 28 }} />
+                <img
+                  src="/logo-untag-72.webp"
+                  alt="Logo UNTAG"
+                  width="28"
+                  height="28"
+                  loading="lazy"
+                  decoding="async"
+                  style={{ width: 28, height: 28 }}
+                />
                 <span>
                   <span className="brand-accent">UNTAG</span> Event Hub
                 </span>
@@ -233,7 +249,7 @@ export default function Navbar({
               )}
             </nav>
 
-            <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 14, borderTop: '1px solid var(--color-border)' }}>
+            <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)', paddingTop: 14, borderTop: '1px solid var(--color-border)' }}>
               <button
                 type="button"
                 className={portal === 'student' ? 'btn btn-secondary btn-block' : 'btn btn-primary btn-block'}

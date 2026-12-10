@@ -80,7 +80,7 @@ export default function KatalogPage({
 
   const renderFilterFields = (isDrawer = false) => (
     <>
-      <div className="filter-group" style={isDrawer ? { marginTop: 4 } : undefined}>
+      <div className="filter-group" style={isDrawer ? { marginTop: 'var(--space-xs)' } : undefined}>
         <p className="filter-group-title">Status SKPI</p>
         <label className="filter-option">
           <input
@@ -226,7 +226,7 @@ export default function KatalogPage({
           </div>
 
           {isLoadingEvents ? (
-            <div className="cards-grid-2" aria-label="Memuat daftar katalog kegiatan">
+            <div className="cards-grid-2" role="status" aria-busy="true" aria-label="Memuat daftar katalog kegiatan">
               <EventCardSkeleton />
               <EventCardSkeleton />
               <EventCardSkeleton />
@@ -235,7 +235,7 @@ export default function KatalogPage({
           ) : eventsError ? (
             <div className="card error-state-card" role="alert">
               <div className="error-icon-circle">!</div>
-              <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>
+              <h2 style={{ margin: '0 0 var(--space-sm)', fontSize: 20, fontWeight: 800 }}>
                 Gagal Memuat Data Katalog
               </h2>
               <p style={{ margin: '0 0 20px', maxWidth: 440, fontSize: 14, color: 'var(--color-text-secondary)' }}>
@@ -264,12 +264,12 @@ export default function KatalogPage({
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexWrap: 'wrap',
-                  gap: 8,
+                  gap: 'var(--space-sm)',
                   padding: '10px 14px',
                   borderRadius: 10,
                   border: '1px solid var(--color-border)',
-                  background: '#fafafa',
-                  marginBottom: 24,
+                  background: 'var(--color-surface-faint)',
+                  marginBottom: 'var(--space-lg)',
                 }}
               >
                 <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--color-text-muted)' }}>

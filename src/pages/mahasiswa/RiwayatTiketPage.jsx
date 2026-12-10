@@ -22,7 +22,7 @@ export default function RiwayatTiketPage({
 
   return (
     <div className="container section-py">
-      <div style={{ marginBottom: 24 }}>
+      <div style={{ marginBottom: 'var(--space-lg)' }}>
         <h1 className="page-title">Riwayat Tiket &amp; Kegiatan Saya</h1>
         <p className="page-subtitle">
           Pantau seluruh kegiatan terdaftar, akses QR presensi, dan lacak progres poin SKPI secara otomatis.
@@ -32,8 +32,8 @@ export default function RiwayatTiketPage({
       <div
         className="card"
         style={{
-          padding: 24,
-          marginBottom: 24,
+          padding: 'var(--space-lg)',
+          marginBottom: 'var(--space-lg)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -45,13 +45,13 @@ export default function RiwayatTiketPage({
           <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.05em', color: 'var(--color-primary)', marginBottom: 6 }}>
             REKAP PROGRES SKPI PRIBADI
           </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-sm)', flexWrap: 'wrap', marginBottom: 12 }}>
             <span style={{ fontSize: 28, fontWeight: 800 }}>{completedPoints} Poin</span>
             <span style={{ fontSize: 14, color: 'var(--color-text-secondary)' }}>
               / {student.skpiTarget} Poin Target Wisuda ({progressPct}%)
             </span>
           </div>
-          <div className="progress-track" style={{ maxWidth: 420, marginBottom: 12, background: '#f3f4f6' }}>
+          <div className="progress-track" style={{ maxWidth: 420, marginBottom: 12, background: 'var(--color-surface-subtle)' }}>
             <div className="progress-fill" style={{ width: `${progressPct}%` }} />
           </div>
           <div style={{ fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
@@ -70,7 +70,7 @@ export default function RiwayatTiketPage({
             <span>Lapor ke Portal SIMPOINT</span>
             <ArrowUpRightIcon size={15} />
           </a>
-          <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)', marginTop: 8 }}>
+          <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)', marginTop: 'var(--space-sm)' }}>
             Unggah E-Sertifikat resmi untuk validasi poin
           </div>
         </div>
@@ -108,16 +108,22 @@ export default function RiwayatTiketPage({
 
       {activeTab === 'upcoming' && (
         <div>
+          {upcomingTickets.length === 0 && (
+            <div className="card empty-note">
+              Belum ada tiket kegiatan yang akan datang. Daftar kegiatan dari Katalog Acara untuk
+              menerbitkan E-Tiket.
+            </div>
+          )}
           {upcomingTickets.map((t) => (
             <div key={t.ticketCode} className="card ticket-row-card">
               <div>
-                <div className="event-badges" style={{ marginBottom: 8 }}>
+                <div className="event-badges" style={{ marginBottom: 'var(--space-sm)' }}>
                   <span className={`badge ${t.statusTone === 'amber' ? 'badge-amber' : 'badge-blue'}`}>
                     {t.statusBadge}
                   </span>
                   <span className="badge badge-green">{t.skpiPoints} Poin SKPI</span>
                 </div>
-                <h3 style={{ margin: '0 0 6px', fontSize: 16.5, fontWeight: 700 }}>{t.eventTitle}</h3>
+                <h2 style={{ margin: '0 0 6px', fontSize: 16.5, fontWeight: 700 }}>{t.eventTitle}</h2>
                 <p style={{ margin: 0, fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
                   {t.dateLabel} • {t.timeLabel} • Kode: <strong>{t.ticketCode}</strong>
                 </p>
@@ -137,14 +143,20 @@ export default function RiwayatTiketPage({
 
       {activeTab === 'completed' && (
         <div>
+          {completedTickets.length === 0 && (
+            <div className="card empty-note">
+              Belum ada kegiatan yang selesai diikuti. Poin SKPI akan muncul di sini setelah
+              kehadiran Anda terverifikasi.
+            </div>
+          )}
           {completedTickets.map((t) => (
             <div key={t.ticketCode} className="card ticket-row-card">
               <div>
-                <div className="event-badges" style={{ marginBottom: 8 }}>
+                <div className="event-badges" style={{ marginBottom: 'var(--space-sm)' }}>
                   <span className="badge badge-green">Selesai</span>
                   <span className="badge badge-green">{t.skpiPoints} Poin SKPI</span>
                 </div>
-                <h3 style={{ margin: '0 0 6px', fontSize: 16.5, fontWeight: 700 }}>{t.eventTitle}</h3>
+                <h2 style={{ margin: '0 0 6px', fontSize: 16.5, fontWeight: 700 }}>{t.eventTitle}</h2>
                 <p style={{ margin: 0, fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
                   {t.dateLabel} • {t.timeLabel} • Kode: <strong>{t.ticketCode}</strong>
                 </p>
@@ -172,7 +184,7 @@ export default function RiwayatTiketPage({
             savedEvents.map((ev) => (
               <div key={ev.id} className="card ticket-row-card">
                 <div>
-                  <div className="event-badges" style={{ marginBottom: 8 }}>
+                  <div className="event-badges" style={{ marginBottom: 'var(--space-sm)' }}>
                     <span className="badge badge-green">{ev.skpiPoints} Poin SKPI</span>
                     {registeredIds.includes(ev.id) ? (
                       <span className="badge badge-registered">
@@ -185,7 +197,7 @@ export default function RiwayatTiketPage({
                       </span>
                     )}
                   </div>
-                  <h3 style={{ margin: '0 0 6px', fontSize: 16.5, fontWeight: 700 }}>{ev.title}</h3>
+                  <h2 style={{ margin: '0 0 6px', fontSize: 16.5, fontWeight: 700 }}>{ev.title}</h2>
                   <p style={{ margin: 0, fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
                     {ev.organizerShort} • {ev.dateLabel} • Batas Daftar: {ev.deadlineLabel}
                   </p>
@@ -261,17 +273,17 @@ export default function RiwayatTiketPage({
             <button type="button" className="modal-close" onClick={() => setCertModal(null)} aria-label="Tutup">
               <CloseIcon size={18} />
             </button>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--badge-green-text)', marginBottom: 4 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--badge-green-text)', marginBottom: 'var(--space-xs)' }}>
               E-SERTIFIKAT TERVERIFIKASI SKPI
             </div>
             <h2 style={{ margin: '0 0 10px', fontSize: 20, fontWeight: 800 }}>{certModal.eventTitle}</h2>
-            <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            <p style={{ margin: '0 0 var(--space-md)', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               E-Sertifikat resmi atas nama <strong>{student.name} ({student.nbi})</strong> telah ditautkan
               oleh panitia dan siap digunakan untuk klaim <strong>{certModal.skpiPoints} Poin SKPI</strong>.
             </p>
             <div
               style={{
-                background: '#f9fafb',
+                background: 'var(--color-surface-alt)',
                 border: '1px solid var(--color-border)',
                 borderRadius: 10,
                 padding: 12,

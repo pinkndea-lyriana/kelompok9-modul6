@@ -131,6 +131,7 @@ export default function OrgKelolaAcaraPage({
             <SearchIcon size={15} />
             <input
               type="text"
+              aria-label="Cari acara milik HIMA Informatika"
               placeholder="Cari acara milik HIMA Informatika.."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -207,11 +208,11 @@ export default function OrgKelolaAcaraPage({
         <div className="table-card-header">
           <div>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Daftar Acara Organisasi Saya</h2>
-            <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            <p style={{ margin: 'var(--space-xs) 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Menampilkan kegiatan khusus HIMA Teknik Informatika.
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
             {['Semua Acara', 'Dipublikasikan', 'Menunggu'].map((tab) => (
               <button
                 key={tab}
@@ -238,6 +239,13 @@ export default function OrgKelolaAcaraPage({
               </tr>
             </thead>
             <tbody>
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="empty-note-cell">
+                    Belum ada acara yang cocok dengan pencarian atau status yang dipilih.
+                  </td>
+                </tr>
+              )}
               {filtered.map((ev) => (
                 <tr key={ev.id}>
                   <td>
@@ -318,7 +326,7 @@ export default function OrgKelolaAcaraPage({
         >
           <div>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Formulir Pengajuan Acara Baru</h2>
-            <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            <p style={{ margin: 'var(--space-xs) 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Setelah dikirim, status acara menjadi Menunggu Persetujuan hingga disetujui Admin PKA.
             </p>
           </div>
@@ -422,7 +430,7 @@ export default function OrgKelolaAcaraPage({
 
           <div
             style={{
-              marginTop: 8,
+              marginTop: 'var(--space-sm)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',

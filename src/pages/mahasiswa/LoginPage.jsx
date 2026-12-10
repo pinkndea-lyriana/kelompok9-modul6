@@ -89,9 +89,13 @@ export default function LoginPage({ onLoginSuccess }) {
       <section className="auth-brand-panel">
         <div className="auth-brand-content">
           <img
-            src="/logo-untag.png"
+            src="/logo-untag-320.webp"
             alt="Logo Universitas 17 Agustus 1945 Surabaya"
             className="auth-logo"
+            width="152"
+            height="152"
+            fetchpriority="high"
+            decoding="async"
           />
           <p className="auth-brand-title">UNTAG EVENT HUB</p>
           <h1 className="auth-brand-tagline">PORTAL KEGIATAN &amp; NAVIGASI SKPI</h1>
@@ -101,7 +105,7 @@ export default function LoginPage({ onLoginSuccess }) {
       <section className="auth-form-panel">
         <div className="auth-card">
           <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>Selamat Datang</h2>
-          <p style={{ margin: '6px 0 24px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+          <p style={{ margin: '6px 0 var(--space-lg)', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
             Masuk menggunakan NBI untuk mendaftar kegiatan ber-SKPI.
           </p>
 
@@ -126,6 +130,9 @@ export default function LoginPage({ onLoginSuccess }) {
                 <input
                   id="nbi-input"
                   type="text"
+                  autoComplete="username"
+                  aria-invalid={showIdentifierError}
+                  aria-describedby={showIdentifierError ? 'nbi-error' : undefined}
                   disabled={isBusy}
                   placeholder="Masukkan NBI atau email"
                   value={identifier}
@@ -141,7 +148,7 @@ export default function LoginPage({ onLoginSuccess }) {
                 />
               </div>
               {showIdentifierError && (
-                <p className="input-error-msg" role="alert">
+                <p id="nbi-error" className="input-error-msg" role="alert">
                   <AlertCircleIcon size={15} /> {identifierError}
                 </p>
               )}
@@ -158,6 +165,9 @@ export default function LoginPage({ onLoginSuccess }) {
                 <input
                   id="pass-input"
                   type={showPass ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  aria-invalid={Boolean(passError)}
+                  aria-describedby={passError ? 'pass-error' : undefined}
                   disabled={isBusy}
                   placeholder="Masukkan kata sandi"
                   value={password}
@@ -176,13 +186,14 @@ export default function LoginPage({ onLoginSuccess }) {
                     display: 'flex',
                     padding: 0,
                   }}
-                  aria-label="Tampilkan atau sembunyikan kata sandi"
+                  aria-label={showPass ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  aria-pressed={showPass}
                 >
                   <EyeIcon off={!showPass} size={18} />
                 </button>
               </div>
               {passError && (
-                <p className="input-error-msg" role="alert">
+                <p id="pass-error" className="input-error-msg" role="alert">
                   <AlertCircleIcon size={15} /> {passError}
                 </p>
               )}
@@ -253,17 +264,17 @@ export default function LoginPage({ onLoginSuccess }) {
       </section>
 
       {helpModal === 'forgot' && (
-        <div className="modal-overlay" onClick={() => setHelpModal(null)} role="dialog" aria-modal="true">
+        <div className="modal-overlay" onClick={() => setHelpModal(null)} role="dialog" aria-modal="true" aria-labelledby="forgot-modal-title">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setHelpModal(null)}>
+            <button type="button" className="modal-close" onClick={() => setHelpModal(null)} aria-label="Tutup dialog">
               <CloseIcon size={18} />
             </button>
-            <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>Reset Kata Sandi Akun NBI</h2>
+            <h2 id="forgot-modal-title" style={{ margin: '0 0 var(--space-sm)', fontSize: 20, fontWeight: 800 }}>Reset Kata Sandi Akun NBI</h2>
             <p style={{ margin: '0 0 18px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Masukkan NBI atau email kampus Anda untuk menerima tautan pemulihan kata sandi.
             </p>
             {resetSent ? (
-              <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: 14, fontSize: 13.5, color: '#15803d', marginBottom: 18 }}>
+              <div style={{ background: 'var(--color-success-soft)', border: '1px solid var(--color-success-border)', borderRadius: 10, padding: 14, fontSize: 13.5, color: 'var(--color-success)', marginBottom: 18 }}>
                 Tautan pemulihan telah dikirim ke email kampus terdaftar untuk <strong>{resetNbi}</strong>.
               </div>
             ) : (
@@ -316,13 +327,13 @@ export default function LoginPage({ onLoginSuccess }) {
       )}
 
       {helpModal === 'help' && (
-        <div className="modal-overlay" onClick={() => setHelpModal(null)} role="dialog" aria-modal="true">
+        <div className="modal-overlay" onClick={() => setHelpModal(null)} role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setHelpModal(null)}>
+            <button type="button" className="modal-close" onClick={() => setHelpModal(null)} aria-label="Tutup dialog">
               <CloseIcon size={18} />
             </button>
-            <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>Pusat Bantuan UNTAG Event Hub</h2>
-            <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            <h2 id="help-modal-title" style={{ margin: '0 0 var(--space-sm)', fontSize: 20, fontWeight: 800 }}>Pusat Bantuan UNTAG Event Hub</h2>
+            <p style={{ margin: '0 0 var(--space-md)', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Panduan singkat akses akun mahasiswa dan verifikasi kegiatan SKPI.
             </p>
             <div style={{ marginBottom: 18 }}>

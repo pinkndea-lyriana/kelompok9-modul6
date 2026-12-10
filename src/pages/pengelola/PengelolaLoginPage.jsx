@@ -45,7 +45,15 @@ export default function PengelolaLoginPage({ onLoginAdmin, onLoginOrganizer }) {
     <div className="auth-split">
       <section className="auth-brand-panel">
         <div className="auth-brand-content">
-          <img src="/logo-untag.png" alt="Logo UNTAG Surabaya" className="auth-logo" />
+          <img
+            src="/logo-untag-320.webp"
+            alt="Logo UNTAG Surabaya"
+            className="auth-logo"
+            width="152"
+            height="152"
+            fetchpriority="high"
+            decoding="async"
+          />
           <p className="auth-brand-title">UNTAG EVENT HUB</p>
           <h1 className="auth-brand-tagline" style={{ fontSize: 22 }}>
             PORTAL ADMIN KAMPUS &amp; PENGURUS ORGANISASI
@@ -64,7 +72,7 @@ export default function PengelolaLoginPage({ onLoginAdmin, onLoginOrganizer }) {
       <section className="auth-form-panel">
         <div className="auth-card">
           <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>Masuk Portal Pengelola</h2>
-          <p style={{ margin: '6px 0 24px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+          <p style={{ margin: '6px 0 var(--space-lg)', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
             Silakan masuk menggunakan akun resmi pengelola yang telah terdaftar.
           </p>
 
@@ -86,6 +94,9 @@ export default function PengelolaLoginPage({ onLoginAdmin, onLoginOrganizer }) {
                 <input
                   id="pengelola-email"
                   type="email"
+                  autoComplete="username"
+                  aria-invalid={Boolean(emailError)}
+                  aria-describedby={emailError ? 'pengelola-email-error' : undefined}
                   disabled={isBusy}
                   placeholder="nama.pengurus@untag-sby.ac.id"
                   value={email}
@@ -94,7 +105,7 @@ export default function PengelolaLoginPage({ onLoginAdmin, onLoginOrganizer }) {
                 />
               </div>
               {emailError && (
-                <p className="input-error-msg" role="alert">
+                <p id="pengelola-email-error" className="input-error-msg" role="alert">
                   <AlertCircleIcon size={15} /> {emailError}
                 </p>
               )}
@@ -111,6 +122,9 @@ export default function PengelolaLoginPage({ onLoginAdmin, onLoginOrganizer }) {
                 <input
                   id="pengelola-pass"
                   type={showPass ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  aria-invalid={Boolean(passError)}
+                  aria-describedby={passError ? 'pengelola-pass-error' : undefined}
                   disabled={isBusy}
                   placeholder="Masukkan kata sandi pengelola"
                   value={password}
@@ -121,13 +135,14 @@ export default function PengelolaLoginPage({ onLoginAdmin, onLoginOrganizer }) {
                   type="button"
                   onClick={() => setShowPass((v) => !v)}
                   style={{ background: 'transparent', border: 'none', color: 'var(--color-text-muted)', display: 'flex', padding: 0 }}
-                  aria-label="Tampilkan atau sembunyikan kata sandi"
+                  aria-label={showPass ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  aria-pressed={showPass}
                 >
                   <EyeIcon off={!showPass} size={18} />
                 </button>
               </div>
               {passError && (
-                <p className="input-error-msg" role="alert">
+                <p id="pengelola-pass-error" className="input-error-msg" role="alert">
                   <AlertCircleIcon size={15} /> {passError}
                 </p>
               )}
@@ -137,7 +152,7 @@ export default function PengelolaLoginPage({ onLoginAdmin, onLoginOrganizer }) {
               type="button"
               className="btn btn-primary btn-lg btn-block"
               disabled={isBusy}
-              style={{ marginTop: 8, marginBottom: 12 }}
+              style={{ marginTop: 'var(--space-sm)', marginBottom: 12 }}
               onClick={() => handleAuth('admin')}
             >
               {submittingRole === 'admin' && <span className="btn-spinner" aria-hidden="true" />}

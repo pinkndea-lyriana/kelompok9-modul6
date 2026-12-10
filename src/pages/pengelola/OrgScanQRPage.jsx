@@ -13,6 +13,12 @@ export default function OrgScanQRPage({
   const [isVerifying, setIsVerifying] = useState(false)
   const [quickSearch, setQuickSearch] = useState('')
 
+  const visibleLogs = scanLogs.filter(
+    (l) =>
+      !quickSearch.trim() ||
+      `${l.title} ${l.desc}`.toLowerCase().includes(quickSearch.trim().toLowerCase())
+  )
+
   const handleSubmit = (e) => {
     e.preventDefault()
     if (isVerifying) return
@@ -41,6 +47,7 @@ export default function OrgScanQRPage({
             <SearchIcon size={15} />
             <input
               type="text"
+              aria-label="Cari kode tiket peserta"
               placeholder="Cari kode tiket peserta.."
               value={quickSearch}
               onChange={(e) => setQuickSearch(e.target.value)}
@@ -66,11 +73,11 @@ export default function OrgScanQRPage({
       </div>
 
       <div className="cards-grid-2" style={{ alignItems: 'start' }}>
-        <div className="card" style={{ padding: 24 }}>
+        <div className="card" style={{ padding: 'var(--space-lg)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 14 }}>
             <div>
               <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Kamera Pemindai QR Tiket</h2>
-              <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+              <p style={{ margin: 'var(--space-xs) 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
                 Arahkan kamera ke QR Code pada E-Tiket mahasiswa.
               </p>
             </div>
@@ -84,7 +91,7 @@ export default function OrgScanQRPage({
                 ● Siap Memindai Kode QR Tiket
               </span>
             </div>
-            <div style={{ marginTop: 18, display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <div style={{ marginTop: 18, display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap', justifyContent: 'center' }}>
               <button
                 type="button"
                 className="btn btn-success btn-sm"
@@ -95,7 +102,7 @@ export default function OrgScanQRPage({
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
-                style={{ background: 'rgba(255,255,255,0.1)', color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}
+                style={{ background: 'var(--color-white-10)', color: 'var(--color-on-primary)', borderColor: 'var(--color-white-40)' }}
                 onClick={() => onVerifyTicket('#UNTAG-2026-0891')}
               >
                 Simulasi Scan Ganda
@@ -138,11 +145,11 @@ export default function OrgScanQRPage({
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div className="card" style={{ padding: 24 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 16 }}>
+          <div className="card" style={{ padding: 'var(--space-lg)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 'var(--space-md)' }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Hasil Pemindaian Terakhir</h2>
-                <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+                <p style={{ margin: 'var(--space-xs) 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
                   Status validasi tiket langsung dari server.
                 </p>
               </div>
@@ -153,10 +160,10 @@ export default function OrgScanQRPage({
 
             <div
               style={{
-                background: lastScanResult.ok ? '#f0fdf4' : '#fef2f2',
-                border: `1px solid ${lastScanResult.ok ? '#bbf7d0' : '#fecaca'}`,
-                borderRadius: 12,
-                padding: 16,
+                background: lastScanResult.ok ? 'var(--color-success-soft)' : 'var(--color-primary-soft)',
+                border: `1px solid ${lastScanResult.ok ? 'var(--color-success-border)' : 'var(--color-primary-border)'}`,
+                borderRadius: 'var(--radius-md)',
+                padding: 'var(--space-md)',
                 marginBottom: 18,
               }}
             >
@@ -164,8 +171,8 @@ export default function OrgScanQRPage({
                 style={{
                   fontWeight: 800,
                   fontSize: 15,
-                  color: lastScanResult.ok ? '#15803d' : '#b91c1c',
-                  marginBottom: 4,
+                  color: lastScanResult.ok ? 'var(--color-success)' : 'var(--badge-red-text)',
+                  marginBottom: 'var(--space-xs)',
                 }}
               >
                 {lastScanResult.headline}
@@ -195,22 +202,23 @@ export default function OrgScanQRPage({
             </div>
           </div>
 
-          <div className="card" style={{ padding: 24 }}>
+          <div className="card" style={{ padding: 'var(--space-lg)' }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>
               Riwayat Pemindaian Sesi Ini ({checkedInCount} / 88)
             </h2>
-            <p style={{ margin: '4px 0 16px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            <p style={{ margin: 'var(--space-xs) 0 var(--space-md)', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Memantau tiket valid maupun upaya pemindaian ganda.
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {scanLogs
-                .filter(
-                  (l) =>
-                    !quickSearch.trim() ||
-                    `${l.title} ${l.desc}`.toLowerCase().includes(quickSearch.trim().toLowerCase())
-                )
-                .map((log) => (
+              {visibleLogs.length === 0 && (
+                <p className="empty-note-inline">
+                  {quickSearch.trim()
+                    ? 'Tidak ada riwayat pemindaian yang cocok dengan pencarian.'
+                    : 'Belum ada pemindaian pada sesi ini.'}
+                </p>
+              )}
+              {visibleLogs.map((log) => (
                   <div
                     key={log.id}
                     style={{

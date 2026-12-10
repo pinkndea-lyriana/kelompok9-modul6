@@ -5,14 +5,22 @@ export default function TicketPrintModal({ ticket, student, onClose }) {
   if (!ticket) return null
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
+    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="E-Tiket siap cetak">
       <div className="modal-box printable-ticket-sheet" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="modal-close no-print" onClick={onClose} aria-label="Tutup">
           <CloseIcon size={18} />
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 14, borderBottom: '1px solid var(--color-border)', marginBottom: 18 }}>
-          <img src="/logo-untag.png" alt="Logo UNTAG" style={{ width: 36, height: 36, objectFit: 'contain' }} />
+          <img
+            src="/logo-untag-72.webp"
+            alt="Logo UNTAG"
+            width="36"
+            height="36"
+            loading="lazy"
+            decoding="async"
+            style={{ width: 36, height: 36, objectFit: 'contain' }}
+          />
           <div>
             <div style={{ fontSize: 15, fontWeight: 800 }}>UNTAG Event Hub</div>
             <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>

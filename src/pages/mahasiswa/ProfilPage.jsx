@@ -63,7 +63,7 @@ export default function ProfilPage({
 
   return (
     <div className="container section-py">
-      <div style={{ marginBottom: 24 }}>
+      <div style={{ marginBottom: 'var(--space-lg)' }}>
         <h1 className="page-title">Profil Mahasiswa &amp; Pengaturan</h1>
         <p className="page-subtitle">
           Kelola data kontak, preferensi pengingat jadwal, dan pantau rincian perolehan poin SKPI Anda.
@@ -71,9 +71,9 @@ export default function ProfilPage({
       </div>
 
       <div className="profile-grid">
-        <aside className="card" style={{ padding: 24, textAlign: 'center' }}>
+        <aside className="card" style={{ padding: 'var(--space-lg)', textAlign: 'center' }}>
           <div className="profile-avatar-lg">{student.initials}</div>
-          <h2 style={{ margin: '0 0 4px', fontSize: 19, fontWeight: 800 }}>{student.name}</h2>
+          <h2 style={{ margin: '0 0 var(--space-xs)', fontSize: 19, fontWeight: 800 }}>{student.name}</h2>
           <p style={{ margin: '0 0 12px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
             NBI {student.nbi} • {student.semester}
           </p>
@@ -81,7 +81,7 @@ export default function ProfilPage({
             Mahasiswa Aktif
           </span>
 
-          <div style={{ textAlign: 'left', borderTop: '1px solid var(--color-border)', paddingTop: 16, marginBottom: 18 }}>
+          <div style={{ textAlign: 'left', borderTop: '1px solid var(--color-border)', paddingTop: 'var(--space-md)', marginBottom: 18 }}>
             <div className="info-kv-row">
               <span style={{ color: 'var(--color-text-muted)' }}>Program Studi</span>
               <strong style={{ textAlign: 'right' }}>{student.prodi}</strong>
@@ -96,7 +96,7 @@ export default function ProfilPage({
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
             <button type="button" className="btn btn-outline btn-block" onClick={() => onNavigate('riwayat')}>
               Lihat Riwayat Tiket
             </button>
@@ -112,11 +112,11 @@ export default function ProfilPage({
         </aside>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div className="card" style={{ padding: 24 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+          <div className="card" style={{ padding: 'var(--space-lg)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 'var(--space-md)' }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Rincian Progres SKPI</h2>
-                <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+                <p style={{ margin: 'var(--space-xs) 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
                   Akumulasi poin kegiatan terverifikasi menuju syarat kelulusan.
                 </p>
               </div>
@@ -131,29 +131,29 @@ export default function ProfilPage({
               </a>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-sm)', marginBottom: 10 }}>
               <span style={{ fontSize: 28, fontWeight: 800 }}>{totalPoints} Poin</span>
               <span style={{ fontSize: 14, color: 'var(--color-text-secondary)' }}>
                 / {student.skpiTarget} Poin ({pct}%)
               </span>
             </div>
-            <div className="progress-track" style={{ background: '#f3f4f6', marginBottom: 18 }}>
+            <div className="progress-track" style={{ background: 'var(--color-surface-subtle)', marginBottom: 18 }}>
               <div className="progress-fill" style={{ width: `${pct}%` }} />
             </div>
 
             <div className="form-grid-2">
-              <div style={{ background: '#fafafa', border: '1px solid var(--color-border)', borderRadius: 12, padding: 14 }}>
+              <div style={{ background: 'var(--color-surface-faint)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: 14 }}>
                 <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>Bidang Penalaran &amp; Keilmuan</div>
-                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{penalaranPts} Poin</div>
+                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 'var(--space-xs)' }}>{penalaranPts} Poin</div>
               </div>
-              <div style={{ background: '#fafafa', border: '1px solid var(--color-border)', borderRadius: 12, padding: 14 }}>
+              <div style={{ background: 'var(--color-surface-faint)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: 14 }}>
                 <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>Bidang Minat &amp; Bakat</div>
-                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{minatPts} Poin</div>
+                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 'var(--space-xs)' }}>{minatPts} Poin</div>
               </div>
             </div>
           </div>
 
-          <div className="card" style={{ padding: 24 }}>
+          <div className="card" style={{ padding: 'var(--space-lg)' }}>
             <h2 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 800 }}>Informasi Kontak &amp; Notifikasi</h2>
             <p style={{ margin: '0 0 18px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Nama dan NBI disinkronkan dari sistem akademik kampus dan digunakan otomatis pada E-Sertifikat.
@@ -162,8 +162,8 @@ export default function ProfilPage({
             <form onSubmit={handleSave} noValidate>
               <div className="form-grid-2">
                 <div className="form-group">
-                  <label className="form-label">Email Kampus</label>
-                  <input type="email" className="text-input" value={student.email} disabled />
+                  <label className="form-label" htmlFor="profil-email">Email Kampus</label>
+                  <input id="profil-email" type="email" className="text-input" value={student.email} disabled readOnly />
                 </div>
                 <div className="form-group">
                   <label className="form-label" htmlFor="profil-phone">Nomor WhatsApp Aktif</label>

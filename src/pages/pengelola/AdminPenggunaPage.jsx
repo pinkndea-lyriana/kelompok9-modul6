@@ -77,6 +77,7 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
             <SearchIcon size={15} />
             <input
               type="text"
+              aria-label="Cari nama, NBI, atau email pengguna"
               placeholder="Cari nama, NBI, atau email pengguna.."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -148,7 +149,7 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
 
       <div className="card table-card">
         <div className="table-card-header">
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
             {['Semua Pengguna', 'Admin', 'Penyelenggara', 'Mahasiswa'].map((tab) => (
               <button
                 key={tab}
@@ -178,6 +179,13 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
               </tr>
             </thead>
             <tbody>
+              {filteredUsers.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="empty-note-cell">
+                    Belum ada pengguna yang cocok dengan pencarian atau peran yang dipilih.
+                  </td>
+                </tr>
+              )}
               {filteredUsers.map((u) => (
                 <tr key={u.id}>
                   <td>
@@ -223,17 +231,18 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
       {editUser && (
         <div className="modal-overlay" onClick={() => !isSavingRole && setEditUser(null)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" disabled={isSavingRole} onClick={() => setEditUser(null)}>
+            <button type="button" className="modal-close" disabled={isSavingRole} onClick={() => setEditUser(null)} aria-label="Tutup dialog">
               <CloseIcon size={18} />
             </button>
-            <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>Tetapkan Role Pengguna</h2>
+            <h2 style={{ margin: '0 0 var(--space-sm)', fontSize: 20, fontWeight: 800 }}>Tetapkan Role Pengguna</h2>
             <p style={{ margin: '0 0 18px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               {editUser.name} ({editUser.id})
             </p>
             <form onSubmit={saveRole}>
               <div className="form-group">
-                <label className="form-label">Role Aktif</label>
+                <label className="form-label" htmlFor="role-select">Role Aktif</label>
                 <select
+                  id="role-select"
                   className="select-input"
                   disabled={isSavingRole}
                   value={nextRole}
@@ -246,8 +255,9 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
               </div>
               {nextRole !== 'Mahasiswa' && (
                 <div className="form-group">
-                  <label className="form-label">Organisasi Terkait</label>
+                  <label className="form-label" htmlFor="org-select">Organisasi Terkait</label>
                   <select
+                    id="org-select"
                     className="select-input"
                     disabled={isSavingRole}
                     value={nextOrg}
@@ -284,7 +294,7 @@ export default function AdminPenggunaPage({ orgs, users, onUpdateUserRole, onAdd
       {orgModal && (
         <div className="modal-overlay" onClick={() => !isAddingOrg && setOrgModal(false)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" disabled={isAddingOrg} onClick={() => setOrgModal(false)}>
+            <button type="button" className="modal-close" disabled={isAddingOrg} onClick={() => setOrgModal(false)} aria-label="Tutup dialog">
               <CloseIcon size={18} />
             </button>
             <h2 style={{ margin: '0 0 14px', fontSize: 20, fontWeight: 800 }}>Tambah Organisasi Kampus</h2>

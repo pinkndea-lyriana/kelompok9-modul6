@@ -21,7 +21,7 @@ export default function Footer({ onNavigate }) {
             href={SIM_UNTAG_URL}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-xs)' }}
           >
             <span>Portal SIMPOINT</span>
             <ArrowUpRightIcon size={13} />

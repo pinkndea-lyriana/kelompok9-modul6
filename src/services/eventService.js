@@ -13,6 +13,44 @@ export const STORAGE_KEYS = {
   draftEvent: `${STORAGE_PREFIX}hima_draft`,
 }
 
+// ---------------------------------------------------------------------------
+// Sesi login (persisten lewat localStorage).
+// Key sengaja dibuat sederhana: "user_session". Kata sandi TIDAK pernah disimpan.
+// ---------------------------------------------------------------------------
+export const SESSION_KEY = 'user_session'
+export const SESSION_ROLES = ['student', 'admin', 'organizer']
+
+export function loadSession() {
+  try {
+    const raw = window.localStorage.getItem(SESSION_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || !SESSION_ROLES.includes(parsed.role)) {
+      window.localStorage.removeItem(SESSION_KEY)
+      return null
+    }
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+export function saveSession(session) {
+  try {
+    window.localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+  } catch {
+    // Abaikan jika storage penuh / mode privat
+  }
+}
+
+export function clearSession() {
+  try {
+    window.localStorage.removeItem(SESSION_KEY)
+  } catch {
+    // Abaikan
+  }
+}
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '')
 
 export function getDataSourceLabel() {

@@ -88,6 +88,7 @@ export default function OrgPesertaPage({
             <SearchIcon size={15} />
             <input
               type="text"
+              aria-label="Cari nama, NBI, atau kode tiket peserta"
               placeholder="Cari nama, NBI, atau kode tiket.."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -140,7 +141,7 @@ export default function OrgPesertaPage({
 
       <div className="card table-card">
         <div className="table-card-header">
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
             <button
               type="button"
               className={`pill-chip ${statusTab === 'Semua' ? 'active' : ''}`}
@@ -188,6 +189,13 @@ export default function OrgPesertaPage({
               </tr>
             </thead>
             <tbody>
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="empty-note-cell">
+                    Belum ada peserta yang cocok dengan pencarian atau status yang dipilih.
+                  </td>
+                </tr>
+              )}
               {filtered.map((p) => (
                 <tr key={p.ticketCode}>
                   <td>
@@ -247,11 +255,11 @@ export default function OrgPesertaPage({
       {linkModal && (
         <div className="modal-overlay" onClick={() => !isSavingLink && setLinkModal(false)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" disabled={isSavingLink} onClick={() => setLinkModal(false)}>
+            <button type="button" className="modal-close" disabled={isSavingLink} onClick={() => setLinkModal(false)} aria-label="Tutup dialog">
               <CloseIcon size={18} />
             </button>
-            <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>Tautkan Drive E-Sertifikat</h2>
-            <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            <h2 style={{ margin: '0 0 var(--space-sm)', fontSize: 20, fontWeight: 800 }}>Tautkan Drive E-Sertifikat</h2>
+            <p style={{ margin: '0 0 var(--space-md)', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Tautan folder Google Drive ini akan otomatis muncul pada tombol Akses E-Sertifikat di portal mahasiswa.
             </p>
             <form onSubmit={submitLink} noValidate>
@@ -296,17 +304,18 @@ export default function OrgPesertaPage({
       {manualTarget && (
         <div className="modal-overlay" onClick={() => !isSavingManual && setManualTarget(null)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" disabled={isSavingManual} onClick={() => setManualTarget(null)}>
+            <button type="button" className="modal-close" disabled={isSavingManual} onClick={() => setManualTarget(null)} aria-label="Tutup dialog">
               <CloseIcon size={18} />
             </button>
-            <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>Ubah Status Kehadiran Manual</h2>
-            <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            <h2 style={{ margin: '0 0 var(--space-sm)', fontSize: 20, fontWeight: 800 }}>Ubah Status Kehadiran Manual</h2>
+            <p style={{ margin: '0 0 var(--space-md)', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               {manualTarget.name} ({manualTarget.ticketCode})
             </p>
             <form onSubmit={submitManual} noValidate>
               <div className="form-group">
-                <label className="form-label">Status Baru</label>
+                <label className="form-label" htmlFor="manual-status-select">Status Baru</label>
                 <select
+                  id="manual-status-select"
                   className="select-input"
                   disabled={isSavingManual}
                   value={manualStatus}
@@ -358,11 +367,11 @@ export default function OrgPesertaPage({
       {historyTarget && (
         <div className="modal-overlay" onClick={() => setHistoryTarget(null)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setHistoryTarget(null)}>
+            <button type="button" className="modal-close" onClick={() => setHistoryTarget(null)} aria-label="Tutup dialog">
               <CloseIcon size={18} />
             </button>
             <h2 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 800 }}>Riwayat Kehadiran Peserta</h2>
-            <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            <p style={{ margin: '0 0 var(--space-md)', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               {historyTarget.name} • {historyTarget.nbi} • {historyTarget.ticketCode}
             </p>
             <ul style={{ margin: '0 0 20px', paddingLeft: 18, fontSize: 13.5, color: 'var(--color-text-secondary)', lineHeight: 1.7 }}>

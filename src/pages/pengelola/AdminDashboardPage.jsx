@@ -145,6 +145,7 @@ export default function AdminDashboardPage({
             <SearchIcon size={15} />
             <input
               type="text"
+              aria-label="Cari pengajuan acara atau organisasi"
               placeholder="Cari pengajuan acara atau organisasi.."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -220,11 +221,11 @@ export default function AdminDashboardPage({
         <div className="table-card-header">
           <div>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Antrean Persetujuan Acara</h2>
-            <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            <p style={{ margin: 'var(--space-xs) 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Pastikan rincian jadwal, kuota, dan klaim poin SKPI valid sebelum disetujui.
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
             <button
               type="button"
               className={`pill-chip ${queueTab === 'Menunggu' ? 'active' : ''}`}
@@ -346,7 +347,7 @@ export default function AdminDashboardPage({
           <div className="table-card-header">
             <div>
               <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Acara Aktif Terbaru</h2>
-              <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--color-text-secondary)' }}>
+              <p style={{ margin: 'var(--space-xs) 0 0', fontSize: 13, color: 'var(--color-text-secondary)' }}>
                 Ringkasan okupansi pendaftaran acara yang sedang tayang.
               </p>
             </div>
@@ -390,7 +391,7 @@ export default function AdminDashboardPage({
 
         <div className="card" style={{ padding: 22 }}>
           <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Aktivitas Audit Terbaru</h2>
-          <p style={{ margin: '4px 0 16px', fontSize: 13, color: 'var(--color-text-secondary)' }}>
+          <p style={{ margin: 'var(--space-xs) 0 var(--space-md)', fontSize: 13, color: 'var(--color-text-secondary)' }}>
             Tercatat otomatis oleh sistem.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -424,11 +425,11 @@ export default function AdminDashboardPage({
       {rejectTarget && (
         <div className="modal-overlay" onClick={() => !isRejecting && setRejectTarget(null)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" disabled={isRejecting} onClick={() => setRejectTarget(null)}>
+            <button type="button" className="modal-close" disabled={isRejecting} onClick={() => setRejectTarget(null)} aria-label="Tutup dialog">
               <CloseIcon size={18} />
             </button>
-            <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800 }}>Tolak Pengajuan Acara</h2>
-            <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            <h2 style={{ margin: '0 0 var(--space-sm)', fontSize: 20, fontWeight: 800 }}>Tolak Pengajuan Acara</h2>
+            <p style={{ margin: '0 0 var(--space-md)', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Masukkan alasan penolakan untuk <strong>{rejectTarget.title}</strong> agar dicatat ke audit log.
             </p>
             <form onSubmit={submitReject} noValidate>
@@ -474,7 +475,7 @@ export default function AdminDashboardPage({
       {detailTarget && (
         <div className="modal-overlay" onClick={() => setDetailTarget(null)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setDetailTarget(null)}>
+            <button type="button" className="modal-close" onClick={() => setDetailTarget(null)} aria-label="Tutup dialog">
               <CloseIcon size={18} />
             </button>
             <h2 style={{ margin: '0 0 14px', fontSize: 20, fontWeight: 800 }}>{detailTarget.title}</h2>
@@ -512,7 +513,7 @@ export default function AdminDashboardPage({
       {addModalOpen && (
         <div className="modal-overlay" onClick={() => !isAddingOfficial && setAddModalOpen(false)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" disabled={isAddingOfficial} onClick={() => setAddModalOpen(false)}>
+            <button type="button" className="modal-close" disabled={isAddingOfficial} onClick={() => setAddModalOpen(false)} aria-label="Tutup dialog">
               <CloseIcon size={18} />
             </button>
             <h2 style={{ margin: '0 0 14px', fontSize: 20, fontWeight: 800 }}>Tambah Acara Resmi PKA</h2>
