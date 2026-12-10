@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import {
   CURRENT_STUDENT,
   INITIAL_EVENTS,
@@ -18,26 +18,33 @@ import {
   fetchEventsAsync,
   postRegistrationAsync,
   postHimaEventAsync,
+  SESSION_KEY,
+  loadSession,
+  saveSession,
+  clearSession,
 } from './services/eventService'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import QRModal from './components/QRModal'
 import TicketPrintModal from './components/TicketPrintModal'
 import ToastContainer from './components/ToastContainer'
+// Halaman yang dibutuhkan saat render awal tetap diimpor langsung.
 import LoginPage from './pages/mahasiswa/LoginPage'
 import BerandaPage from './pages/mahasiswa/BerandaPage'
 import KatalogPage from './pages/mahasiswa/KatalogPage'
 import DetailAcaraPage from './pages/mahasiswa/DetailAcaraPage'
-import PendaftaranPage from './pages/mahasiswa/PendaftaranPage'
-import RiwayatTiketPage from './pages/mahasiswa/RiwayatTiketPage'
-import ProfilPage from './pages/mahasiswa/ProfilPage'
-import PengelolaLoginPage from './pages/pengelola/PengelolaLoginPage'
-import AdminDashboardPage from './pages/pengelola/AdminDashboardPage'
-import AdminPenggunaPage from './pages/pengelola/AdminPenggunaPage'
-import AdminMonitoringPage from './pages/pengelola/AdminMonitoringPage'
-import OrgKelolaAcaraPage from './pages/pengelola/OrgKelolaAcaraPage'
-import OrgPesertaPage from './pages/pengelola/OrgPesertaPage'
-import OrgScanQRPage from './pages/pengelola/OrgScanQRPage'
+
+// TBT: halaman lain dimuat saat dibutuhkan (code splitting) agar JavaScript awal lebih kecil.
+const PendaftaranPage = lazy(() => import('./pages/mahasiswa/PendaftaranPage'))
+const RiwayatTiketPage = lazy(() => import('./pages/mahasiswa/RiwayatTiketPage'))
+const ProfilPage = lazy(() => import('./pages/mahasiswa/ProfilPage'))
+const PengelolaLoginPage = lazy(() => import('./pages/pengelola/PengelolaLoginPage'))
+const AdminDashboardPage = lazy(() => import('./pages/pengelola/AdminDashboardPage'))
+const AdminPenggunaPage = lazy(() => import('./pages/pengelola/AdminPenggunaPage'))
+const AdminMonitoringPage = lazy(() => import('./pages/pengelola/AdminMonitoringPage'))
+const OrgKelolaAcaraPage = lazy(() => import('./pages/pengelola/OrgKelolaAcaraPage'))
+const OrgPesertaPage = lazy(() => import('./pages/pengelola/OrgPesertaPage'))
+const OrgScanQRPage = lazy(() => import('./pages/pengelola/OrgScanQRPage'))
 
 function downloadCsvFile(filename, rows) {
   const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')
@@ -61,10 +68,44 @@ function isPengelolaRoute() {
   )
 }
 
-export default function App() {
-  const [page, setPage] = useState(() =>
-    isPengelolaRoute() ? 'pengelola-login' : 'login'
+// Halaman beranda tiap portal + halaman yang boleh dipulihkan setelah refresh (F5).
+const PORTAL_HOME = {
+  student: 'beranda',
+  admin: 'admin-dashboard',
+  organizer: 'org-kelola',
+}
+
+const RESTORABLE_PAGES = {
+  student: ['beranda', 'katalog', 'riwayat', 'profil'],
+  admin: ['admin-dashboard', 'admin-pengguna', 'admin-monitoring'],
+  organizer: ['org-kelola', 'org-peserta', 'org-scan'],
+}
+
+// Menentukan halaman awal: pulihkan sesi bila ada & sesuai portal pada URL, jika tidak tampilkan login.
+function resolveEntryPage(session) {
+  const pengelolaRoute = isPengelolaRoute()
+  if (session) {
+    const isStudentSession = session.role === 'student'
+    if (isStudentSession !== pengelolaRoute) {
+      const allowed = RESTORABLE_PAGES[session.role] || []
+      return allowed.includes(session.lastPage) ? session.lastPage : PORTAL_HOME[session.role]
+    }
+  }
+  return pengelolaRoute ? 'pengelola-login' : 'login'
+}
+
+function PageFallback() {
+  return (
+    <div className="page-loading" role="status" aria-live="polite">
+      Memuat halaman...
+    </div>
   )
+}
+
+export default function App() {
+  // Sesi dibaca dari localStorage (key: user_session) saat aplikasi pertama kali dimuat.
+  const [session, setSession] = useState(() => loadSession())
+  const [page, setPage] = useState(() => resolveEntryPage(loadSession()))
   const [student, setStudent] = useState(() =>
     loadFromStorage(STORAGE_KEYS.student, CURRENT_STUDENT)
   )
@@ -179,7 +220,7 @@ export default function App() {
 
   useEffect(() => {
     const syncRoute = () => {
-      setPage(isPengelolaRoute() ? 'pengelola-login' : 'login')
+      setPage(resolveEntryPage(session))
     }
     window.addEventListener('hashchange', syncRoute)
     window.addEventListener('popstate', syncRoute)
@@ -187,6 +228,28 @@ export default function App() {
       window.removeEventListener('hashchange', syncRoute)
       window.removeEventListener('popstate', syncRoute)
     }
+  }, [session])
+
+  // Simpan halaman terakhir ke sesi, agar F5 / Lighthouse mode Navigation tidak kembali ke Login.
+  useEffect(() => {
+    if (!session) return
+    const allowed = RESTORABLE_PAGES[session.role] || []
+    if (allowed.includes(page) && session.lastPage !== page) {
+      saveSession({ ...session, lastPage: page })
+    }
+  }, [page, session])
+
+  // Jika sesi dihapus dari tab lain (logout di tab lain), tab ini ikut keluar.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== null && e.key !== SESSION_KEY) return
+      if (loadSession() === null) {
+        setSession(null)
+        setPage(isPengelolaRoute() ? 'pengelola-login' : 'login')
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
   }, [])
 
   const navigate = (nextPage) => {
@@ -197,6 +260,28 @@ export default function App() {
     }
     setPage(nextPage)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const startSession = (role, name) => {
+    const next = {
+      role,
+      name,
+      loggedInAt: new Date().toISOString(),
+      lastPage: PORTAL_HOME[role],
+    }
+    saveSession(next)
+    setSession(next)
+  }
+
+  // Logout: hapus sesi dari state DAN localStorage, tutup modal, kosongkan pencarian.
+  const handleLogout = () => {
+    const wasStudent = !session || session.role === 'student'
+    clearSession()
+    setSession(null)
+    setQrTicket(null)
+    setPrintTicket(null)
+    setGlobalSearch('')
+    navigate(wasStudent ? 'login' : 'pengelola-login')
   }
 
   const toggleSave = (eventId) => {
@@ -579,7 +664,7 @@ export default function App() {
           portal={portal}
           currentPage={page}
           onNavigate={navigate}
-          onLogout={() => navigate(portal === 'student' ? 'login' : 'pengelola-login')}
+          onLogout={handleLogout}
           pendingCount={pendingAdminCount}
           globalSearch={globalSearch}
           onGlobalSearch={setGlobalSearch}
@@ -588,9 +673,11 @@ export default function App() {
       )}
 
       <main className="app-main">
+        <Suspense fallback={<PageFallback />}>
         {page === 'login' && (
           <LoginPage
             onLoginSuccess={() => {
+              startSession('student', student.name)
               navigate('beranda')
               addToast(`Selamat datang kembali, ${student.shortName}!`, 'success')
             }}
@@ -600,10 +687,12 @@ export default function App() {
         {page === 'pengelola-login' && (
           <PengelolaLoginPage
             onLoginAdmin={() => {
+              startSession('admin', 'Admin PKA')
               navigate('admin-dashboard')
               addToast('Masuk sebagai Administrator PKA.', 'success')
             }}
             onLoginOrganizer={() => {
+              startSession('organizer', 'Rania Maharani')
               navigate('org-kelola')
               addToast('Masuk sebagai Pengurus HIMA Teknik Informatika.', 'success')
             }}
@@ -696,7 +785,7 @@ export default function App() {
             }}
             onResetDemoData={handleResetDemoData}
             onNavigate={navigate}
-            onLogout={() => navigate('login')}
+            onLogout={handleLogout}
           />
         )}
 
@@ -792,6 +881,7 @@ export default function App() {
             onNavigate={navigate}
           />
         )}
+        </Suspense>
       </main>
 
       {!isAuthPage && !isRegistrationStep && portal === 'student' && (

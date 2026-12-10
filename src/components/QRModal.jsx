@@ -11,7 +11,7 @@ export default function QRModal({ ticket, student, onClose, onDownload }) {
           <CloseIcon size={18} />
         </button>
 
-        <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.06em', color: 'var(--color-primary)', marginBottom: 4 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.06em', color: 'var(--color-primary)', marginBottom: 'var(--space-xs)' }}>
           E-TIKET PRESENSI DIGITAL
         </div>
         <h2 id="qr-modal-title" style={{ margin: '0 0 20px', fontSize: 22, fontWeight: 800 }}>
@@ -20,7 +20,7 @@ export default function QRModal({ ticket, student, onClose, onDownload }) {
 
         <div
           style={{
-            background: '#f9fafb',
+            background: 'var(--color-surface-alt)',
             border: '1px solid var(--color-border)',
             borderRadius: 14,
             padding: 20,

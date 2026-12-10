@@ -31,6 +31,7 @@ export default function AdminMonitoringPage({
             <SearchIcon size={15} />
             <input
               type="text"
+              aria-label="Cari acara, aktor, atau kode aksi"
               placeholder="Cari acara, aktor, atau kode aksi.."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -56,7 +57,7 @@ export default function AdminMonitoringPage({
 
       <div className="card table-card">
         <div className="table-card-header">
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
             {['Semua Status', 'Dipublikasikan', 'Menunggu', 'Ditolak'].map((tab) => (
               <button
                 key={tab}
@@ -87,6 +88,13 @@ export default function AdminMonitoringPage({
               </tr>
             </thead>
             <tbody>
+              {filteredEvents.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="empty-note-cell">
+                    Belum ada acara yang cocok dengan pencarian atau status yang dipilih.
+                  </td>
+                </tr>
+              )}
               {filteredEvents.map((ev) => (
                 <tr key={ev.id}>
                   <td>
@@ -142,7 +150,7 @@ export default function AdminMonitoringPage({
         <div className="table-card-header">
           <div>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Jejak Audit Sistem</h2>
-            <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+            <p style={{ margin: 'var(--space-xs) 0 0', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
               Log bersifat baca-saja dan tercatat otomatis oleh sistem untuk menjaga keabsahan data.
             </p>
           </div>
@@ -199,7 +207,7 @@ export default function AdminMonitoringPage({
       {inspectEvent && (
         <div className="modal-overlay" onClick={() => setInspectEvent(null)} role="dialog" aria-modal="true">
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setInspectEvent(null)}>
+            <button type="button" className="modal-close" onClick={() => setInspectEvent(null)} aria-label="Tutup dialog">
               <CloseIcon size={18} />
             </button>
             <div className="event-badges" style={{ marginBottom: 10 }}>

@@ -53,6 +53,7 @@ export default function BerandaPage({
                 <SearchIcon size={17} />
                 <input
                   type="text"
+                  aria-label="Cari seminar, workshop, atau lomba"
                   placeholder="Cari seminar, workshop, lomba..."
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
@@ -94,7 +95,7 @@ export default function BerandaPage({
               <div className="hero-mockup-body">
                 <div className="mockup-item">
                   <div>
-                    <span className="badge badge-green" style={{ marginBottom: 8 }}>
+                    <span className="badge badge-green" style={{ marginBottom: 'var(--space-sm)' }}>
                       15 Poin SKPI
                     </span>
                     <div style={{ fontSize: 14, fontWeight: 700 }}>
@@ -149,7 +150,7 @@ export default function BerandaPage({
         </div>
 
         {isLoadingEvents ? (
-          <div className="cards-grid-3" aria-label="Memuat daftar kegiatan">
+          <div className="cards-grid-3" role="status" aria-busy="true" aria-label="Memuat daftar kegiatan">
             <EventCardSkeleton />
             <EventCardSkeleton />
             <EventCardSkeleton />
@@ -157,7 +158,7 @@ export default function BerandaPage({
         ) : eventsError ? (
           <div className="card error-state-card" role="alert">
             <div className="error-icon-circle">!</div>
-            <h3 style={{ margin: '0 0 8px', fontSize: 19, fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 var(--space-sm)', fontSize: 19, fontWeight: 800 }}>
               Gagal Memuat Daftar Kegiatan
             </h3>
             <p style={{ margin: '0 0 20px', maxWidth: 440, fontSize: 14, color: 'var(--color-text-secondary)' }}>

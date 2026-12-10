@@ -12,16 +12,17 @@ export default function DetailAcaraPage({
 }) {
   if (!event) return null
   const remaining = Math.max(0, event.quotaTotal - event.quotaFilled)
+  const isFull = remaining === 0
 
   return (
     <div className="container section-py">
-      <button type="button" className="btn btn-ghost" style={{ paddingLeft: 0, marginBottom: 16 }} onClick={onBack}>
+      <button type="button" className="btn btn-ghost" style={{ paddingLeft: 0, marginBottom: 'var(--space-md)' }} onClick={onBack}>
         <ArrowLeftIcon size={16} />
         <span>Kembali ke Katalog Acara</span>
       </button>
 
       <div className="detail-grid">
-        <div className="card" style={{ padding: 24 }}>
+        <div className="card" style={{ padding: 'var(--space-lg)' }}>
           <div className="detail-banner">
             <EventBannerIllustration type={event.bannerType} large />
           </div>
@@ -33,15 +34,15 @@ export default function DetailAcaraPage({
             <span className="badge badge-gray">{event.mode}</span>
           </div>
 
-          <h1 style={{ margin: '0 0 8px', fontSize: 26, fontWeight: 800, lineHeight: 1.25 }}>
+          <h1 style={{ margin: '0 0 var(--space-sm)', fontSize: 26, fontWeight: 800, lineHeight: 1.25 }}>
             {event.title}
           </h1>
-          <p style={{ margin: '0 0 24px', fontSize: 14, color: 'var(--color-text-secondary)' }}>
+          <p style={{ margin: '0 0 var(--space-lg)', fontSize: 14, color: 'var(--color-text-secondary)' }}>
             Penyelenggara Resmi: <strong>{event.organizer}</strong>
           </p>
 
           <h2 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 700 }}>Tentang Kegiatan</h2>
-          <p style={{ margin: '0 0 24px', fontSize: 14.5, color: 'var(--color-text-secondary)', lineHeight: 1.7 }}>
+          <p style={{ margin: '0 0 var(--space-lg)', fontSize: 14.5, color: 'var(--color-text-secondary)', lineHeight: 1.7 }}>
             {event.description}
           </p>
 
@@ -53,8 +54,8 @@ export default function DetailAcaraPage({
           </ul>
         </div>
 
-        <aside className="card" style={{ padding: 24, position: 'sticky', top: 94 }}>
-          <h2 style={{ margin: '0 0 16px', fontSize: 18, fontWeight: 800 }}>
+        <aside className="card" style={{ padding: 'var(--space-lg)', position: 'sticky', top: 94 }}>
+          <h2 style={{ margin: '0 0 var(--space-md)', fontSize: 18, fontWeight: 800 }}>
             Pilih Jadwal &amp; Rincian Pasti
           </h2>
 
@@ -62,15 +63,15 @@ export default function DetailAcaraPage({
             style={{
               background: 'var(--color-primary-soft)',
               border: '1px solid var(--color-primary-border)',
-              borderRadius: 12,
-              padding: 16,
+              borderRadius: 'var(--radius-md)',
+              padding: 'var(--space-md)',
               marginBottom: 18,
             }}
           >
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: 'var(--color-primary)', marginBottom: 6 }}>
               SESI PELAKSANAAN ACARA
             </div>
-            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>
+            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 'var(--space-xs)' }}>
               Sesi Utama: {event.dateLabel}
             </div>
             <div style={{ fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
@@ -103,8 +104,13 @@ export default function DetailAcaraPage({
                 Sudah Terdaftar — Lihat E-Tiket
               </button>
             ) : (
-              <button type="button" className="btn btn-primary btn-lg btn-block" onClick={() => onStartRegister(event.id)}>
-                Daftar Sekarang
+              <button
+                type="button"
+                className="btn btn-primary btn-lg btn-block"
+                disabled={isFull}
+                onClick={() => onStartRegister(event.id)}
+              >
+                {isFull ? 'Kuota Penuh' : 'Daftar Sekarang'}
               </button>
             )}
 

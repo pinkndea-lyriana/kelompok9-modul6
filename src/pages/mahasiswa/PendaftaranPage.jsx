@@ -194,7 +194,7 @@ export default function PendaftaranPage({
         <header className="navbar">
           <div className="container navbar-inner">
             <div className="brand-btn" style={{ cursor: 'default' }}>
-              <img src="/logo-untag.png" alt="Logo UNTAG" />
+              <img src="/logo-untag-72.webp" alt="Logo UNTAG" width="34" height="34" decoding="async" />
               <span>
                 <span className="brand-accent">UNTAG</span> Event Hub
               </span>
@@ -433,9 +433,9 @@ export default function PendaftaranPage({
               <div
                 role="alert"
                 style={{
-                  background: '#fef2f2',
-                  border: '1px solid #fecaca',
-                  color: '#b91c1c',
+                  background: 'var(--color-primary-soft)',
+                  border: '1px solid var(--color-primary-border)',
+                  color: 'var(--badge-red-text)',
                   borderRadius: 10,
                   padding: '12px 14px',
                   fontSize: 13.5,
@@ -473,28 +473,28 @@ export default function PendaftaranPage({
 
         {step === 3 && issuedTicket && (
           <div style={{ maxWidth: 820, margin: '0 auto', textAlign: 'center' }}>
-            <h1 style={{ margin: '0 0 8px', fontSize: 26, fontWeight: 800 }}>
+            <h1 style={{ margin: '0 0 var(--space-sm)', fontSize: 26, fontWeight: 800 }}>
               Pendaftaran Berhasil! E-Tiket Anda Telah Terbit
             </h1>
-            <p style={{ margin: '0 0 24px', fontSize: 14.5, color: 'var(--color-text-secondary)' }}>
+            <p style={{ margin: '0 0 var(--space-lg)', fontSize: 14.5, color: 'var(--color-text-secondary)' }}>
               Silakan unduh atau simpan E-Tiket ini untuk dipindai saat presensi kehadiran acara.
             </p>
 
             <div
               className="card"
               style={{
-                padding: 24,
+                padding: 'var(--space-lg)',
                 textAlign: 'left',
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                gap: 24,
+                gap: 'var(--space-lg)',
                 alignItems: 'center',
-                marginBottom: 24,
+                marginBottom: 'var(--space-lg)',
               }}
             >
               <div
                 style={{
-                  background: '#f9fafb',
+                  background: 'var(--color-surface-alt)',
                   border: '1px solid var(--color-border)',
                   borderRadius: 14,
                   padding: 20,
@@ -545,10 +545,10 @@ export default function PendaftaranPage({
 
                 <div
                   style={{
-                    marginTop: 16,
-                    background: '#eff6ff',
-                    border: '1px solid #bfdbfe',
-                    color: '#1d4ed8',
+                    marginTop: 'var(--space-md)',
+                    background: 'var(--color-info-soft)',
+                    border: '1px solid var(--color-info-border)',
+                    color: 'var(--badge-blue-text)',
                     borderRadius: 10,
                     padding: 14,
                     fontSize: 13,

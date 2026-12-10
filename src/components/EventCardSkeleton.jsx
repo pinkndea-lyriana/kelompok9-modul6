@@ -9,7 +9,7 @@ export default function EventCardSkeleton() {
           <span className="skeleton-pill skeleton-shimmer" style={{ width: 92 }} />
           <span className="skeleton-pill skeleton-shimmer" style={{ width: 84 }} />
         </div>
-        <div className="skeleton-line skeleton-shimmer" style={{ width: '88%', height: 18, marginBottom: 8 }} />
+        <div className="skeleton-line skeleton-shimmer" style={{ width: '88%', height: 18, marginBottom: 'var(--space-sm)' }} />
         <div className="skeleton-line skeleton-shimmer" style={{ width: '64%', height: 13, marginBottom: 14 }} />
         <div className="event-card-actions">
           <div className="skeleton-btn skeleton-shimmer" style={{ flex: 1 }} />
