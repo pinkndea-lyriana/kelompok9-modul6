@@ -4,8 +4,8 @@ Aplikasi web interaktif dua arah (*Read & Write*) berbasis **React + Vite** untu
 
 ## Tautan Publik & Deliverables
 - **Link Live Web (Produksi):** `https://kelompok9-modul6.vercel.app dan https://kelompok9-modul6.vercel.app/pengelola`
-- **Repositori GitHub Publik:** `[Tempel link GitHub publik kelompok di sini]`
-- **Desain Figma Modul 5:** `[Tempel link Figma kelompok di sini]`
+- **Repositori GitHub Publik:** `https://github.com/pinkndea-lyriana/kelompok9-modul6.git`
+- **Desain Figma Modul 5:** `https://www.figma.com/design/CrxuLupieVYeY0IBiITx0b/UIUX-VINIX7-KELOMPOK-9?node-id=295-3451&t=WSypj73wZHL3r1r3-1`
 
 ---
 
@@ -84,8 +84,8 @@ Aplikasi ini memiliki **dua portal terpisah** dalam satu basis kode (*codebase*)
 ## Kontribusi Anggota Kelompok
 | Nama Anggota | NBI / NIM | Peran & Kontribusi |
 | :--- | :--- | :--- |
-| Evania Junia Amanda | 1462400170 | Design System, Implementasi React + Vite, Data Dinamis, Validasi Form & UX States |
-| `[Anggota 2]` | `[NBI]` | `[Isi kontribusi di sini]` |
+| Evania Junia Amanda | 1462400170 | Design System, Implementasi React + Vite, Data Dinamis, Validasi Form & UX States. |
+| Pinkan Dea Sastri Yuliana | 1462400153 | Melakukan pengujian fitur aplikasi, melengkapi dokumentasi, dan menyusun laporan akhir PDF. |
 | `[Anggota 3]` | `[NBI]` | `[Isi kontribusi di sini]` |
 
 ---
