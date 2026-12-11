@@ -86,7 +86,6 @@ Aplikasi ini memiliki **dua portal terpisah** dalam satu basis kode (*codebase*)
 | :--- | :--- | :--- |
 | Evania Junia Amanda | 1462400170 | Design System, Implementasi React + Vite, Data Dinamis, Validasi Form & UX States. |
 | Pinkan Dea Sastri Yuliana | 1462400153 | Melakukan pengujian fitur aplikasi, melengkapi dokumentasi, dan menyusun laporan akhir PDF. |
-| `[Anggota 3]` | `[NBI]` | `[Isi kontribusi di sini]` |
 
 ---
 
